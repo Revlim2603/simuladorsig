@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Empresarial S2 — Hospital Regional del Norte del Valle E.S.E. (Ficha 3628024)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (LIGHT / DARK)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --bg-accent-soft: #ccfbf1;
+      --bg-user-msg: #0f766e;
+      --bg-bot-msg: #f8fafc;
+      --bg-callout: #f0fdfa;
+      --border-callout: #0f766e;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-secondary: #0284c7;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #334155;
+      --bg-accent-soft: rgba(45, 212, 191, 0.16);
+      --bg-user-msg: #115e59;
+      --bg-bot-msg: #1e293b;
+      --bg-callout: rgba(45, 212, 191, 0.12);
+      --border-callout: #2dd4bf;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-inverse: #ffffff;
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --accent-secondary: #38bdf8;
+      --border-color: #1f2937;
+      --border-strong: #374151;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.18);
+      --success-text: #6ee7b7;
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.18);
+      --warning-text: #fcd34d;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --danger-text: #fca5a5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    /* ==========================================================================
+       APP SHELL & TOP CONFIGURATION BAR
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-titles h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-titles p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .config-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+    }
+
+    .api-input-group {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+      gap: 4px;
+      min-width: 220px;
+      max-width: 340px;
+      flex: 1 1 240px;
+    }
+
+    .api-input-group input {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      padding: 6px 6px;
+      width: 100%;
+      outline: none;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    select.model-select {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-help {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border-color: rgba(15, 118, 110, 0.28);
+    }
+
+    .btn-help:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-disconnected {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-strong);
+    }
+    .status-disconnected .status-dot {
+      background-color: var(--text-muted);
+    }
+
+    .status-ready {
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    .status-ready .status-dot {
+      background-color: var(--warning);
+    }
+
+    .status-connected {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .status-connected .status-dot {
+      background-color: var(--success);
+    }
+
+    .status-error {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .status-error .status-dot {
+      background-color: var(--danger);
+    }
+
+    /* ==========================================================================
+       MAIN TABS BAR
+       ========================================================================== */
+    .main-tabs-bar {
+      padding: 12px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs-tablist {
+      display: inline-flex;
+      gap: 8px;
+      background-color: var(--bg-surface);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .main-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .main-tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .main-tab-btn.active {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+      flex: 1 1 auto;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       TAB 1: COMPANY PRESENTATION & FULL-WIDTH IMAGE
+       ========================================================================== */
+    .presentation-container {
+      padding: 16px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .company-hero-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .company-hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .company-hero-subtitle {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .company-image-frame {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .company-image-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 76vh;
+      object-fit: contain;
+      background-color: var(--bg-subtle);
+    }
+
+    .image-fallback-box {
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       MAIN SPLIT WORKSPACE (SIDEBAR + CHAT) — TAB 2
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      padding: 16px 18px 20px;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .sidebar {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      align-self: start;
+      max-height: calc(100vh - 165px);
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-header h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .progress-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+    }
+
+    .sidebar-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .subproceso-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subproceso-card {
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .subproceso-card:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-accent-soft);
+    }
+
+    .subproceso-card.active {
+      border-color: var(--accent);
+      background-color: var(--bg-accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .subproceso-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .subproceso-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .explored-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .unexplored-badge {
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-hover);
+      color: var(--text-muted);
+    }
+
+    .subproceso-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .subproceso-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-footer h3 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .dims-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .dim-chip {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       CHAT PANEL
+       ========================================================================== */
+    .chat-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      min-height: calc(100vh - 165px);
+      overflow: hidden;
+    }
+
+    .chat-toolbar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .quick-prompts-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+    }
+
+    .mobile-drawer-toggle {
+      display: none;
+    }
+
+    .notice-banner {
+      margin: 12px 16px 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .notice-banner.hidden {
+      display: none;
+    }
+
+    .messages-container {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 920px;
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message.assistant,
+    .message.system-guide {
+      align-self: flex-start;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .message.assistant .avatar {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: var(--text-inverse);
+    }
+
+    .message.user .avatar {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .message.system-guide .avatar {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-callout);
+    }
+
+    .bubble {
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      box-shadow: var(--shadow-sm);
+      max-width: 100%;
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+
+    .message.user .bubble {
+      background-color: var(--bg-user-msg);
+      color: var(--text-inverse);
+      border-top-right-radius: 4px;
+    }
+
+    .message.assistant .bubble {
+      background-color: var(--bg-bot-msg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-top-left-radius: 4px;
+    }
+
+    .message.system-guide .bubble {
+      background-color: var(--bg-callout);
+      color: var(--text-primary);
+      border: 1px solid var(--border-callout);
+      border-left-width: 4px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      opacity: 0.85;
+    }
+
+    .msg-sender {
+      font-weight: 700;
+    }
+
+    .msg-scope-tag {
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(15, 118, 110, 0.14);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .message.user .msg-scope-tag {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: var(--text-inverse);
+    }
+
+    .rich-content p {
+      margin-bottom: 8px;
+    }
+    .rich-content p:last-child {
+      margin-bottom: 0;
+    }
+    .rich-content h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      color: var(--accent);
+    }
+    .rich-content h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+    .rich-content h3:first-child,
+    .rich-content h4:first-child {
+      margin-top: 0;
+    }
+    .rich-content ul,
+    .rich-content ol {
+      margin: 6px 0 10px 20px;
+    }
+    .rich-content li {
+      margin-bottom: 4px;
+    }
+    .rich-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background-color: rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .rich-content code {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .message.user .rich-content code {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    .rich-content blockquote {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--accent);
+      background-color: rgba(15, 118, 110, 0.07);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.86rem;
+    }
+    .rich-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.82rem;
+    }
+    .rich-content th,
+    .rich-content td {
+      border: 1px solid var(--border-strong);
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .rich-content th {
+      background-color: var(--bg-hover);
+      font-weight: 700;
+    }
+
+    .suggested-q-btn {
+      display: inline-block;
+      margin: 4px 6px 2px 0;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-callout);
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition);
+    }
+    .suggested-q-btn:hover {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-mic {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      min-width: 44px;
+      height: 46px;
+      padding: 0 12px;
+      font-size: 1rem;
+    }
+
+    .btn-mic:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--bg-accent-soft);
+    }
+
+    .btn-mic.recording {
+      background-color: var(--danger);
+      color: var(--text-inverse);
+      border-color: var(--danger);
+      animation: micPulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .voice-status-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .voice-status-bar.visible {
+      display: flex;
+    }
+
+    .voice-status-bar.info-mode {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border-color: rgba(15, 118, 110, 0.28);
+    }
+
+    .recording-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--danger);
+      display: inline-block;
+      margin-right: 6px;
+      animation: blinkDot 1s infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .tts-toggle-btn.active {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .msg-audio-bar {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-speak {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-speak:hover {
+      background-color: var(--bg-accent-soft);
+      border-color: var(--accent);
+    }
+
+    .btn-speak.speaking {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+      border-color: var(--accent);
+    }
+
+    .composer {
+      border-top: 1px solid var(--border-color);
+      padding: 12px 16px;
+      background-color: var(--bg-surface);
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea.chat-input {
+      flex: 1 1 auto;
+      resize: none;
+      min-height: 46px;
+      max-height: 150px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    textarea.chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .composer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .composer-hint {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+
+      .mobile-drawer-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        display: none;
+        max-height: none;
+      }
+
+      .sidebar.mobile-open {
+        display: flex;
+      }
+
+      .chat-panel {
+        min-height: calc(100vh - 200px);
+      }
+
+      .company-hero-title {
+        font-size: 1.25rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+      .main-tabs-bar {
+        padding: 10px 12px 0;
+      }
+      .presentation-container {
+        padding: 12px;
+      }
+      .api-input-group {
+        min-width: 100%;
+        max-width: 100%;
+      }
+      .messages-container {
+        padding: 14px 12px;
+      }
+      .bubble {
+        padding: 11px 13px;
+        font-size: 0.87rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- ======================================================================
+         1. TOP CONFIGURATION BAR
+         ====================================================================== -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand-block">
+          <div class="brand-badge" aria-hidden="true">H+</div>
+          <div class="brand-titles">
+            <h1>Hospital Regional del Norte del Valle E.S.E. — Simulador Empresarial</h1>
+            <p>SENA Proyecto 3240823 · Ficha 3628024 · Fase de Análisis (Informe Diagnóstico SIG)</p>
+          </div>
+        </div>
+
+        <div class="config-controls">
+          <div class="api-input-group" title="Ingresa tu clave de API de Gemini (se guarda localmente en este navegador)">
+            <input
+              type="password"
+              id="apiKeyInput"
+              placeholder="Gemini API Key (AIza...)"
+              autocomplete="off"
+              aria-label="Gemini API Key"
+            />
+            <button type="button" class="icon-btn" id="toggleKeyBtn" title="Mostrar / ocultar API Key" aria-label="Mostrar u ocultar API Key">
+              👁️
+            </button>
+            <button type="button" class="icon-btn" id="testKeyBtn" title="Probar conexión con Gemini" aria-label="Probar conexión con Gemini">
+              🔌
+            </button>
+            <button type="button" class="icon-btn" id="clearKeyBtn" title="Borrar API Key guardada" aria-label="Borrar API Key">
+              🗑️
+            </button>
+          </div>
+
+          <select id="modelSelect" class="model-select" aria-label="Seleccionar modelo de Gemini">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          </select>
+
+          <span id="statusBadge" class="status-pill status-disconnected" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="statusText">Sin API Key</span>
+          </span>
+
+          <button type="button" class="btn btn-ghost tts-toggle-btn" id="autoTtsBtn" aria-pressed="false" title="Activar o desactivar la lectura automática en voz alta de cada respuesta">
+            🔈 Auto-lectura: OFF
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="exportMdBtn" title="Exportar transcripción de entrevista en formato Markdown (.md)">
+            ⬇️ Exportar .md
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="resetChatBtn" title="Reiniciar conversación y progreso de exploración">
+            🔄 Reiniciar
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="themeToggleBtn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+            🌓
+          </button>
+
+          <button type="button" class="btn btn-secondary mobile-drawer-toggle" id="mobileDrawerBtn" aria-expanded="false">
+            📋 Subprocesos (6)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN NAVIGATION TABS (1: PRESENTACIÓN EMPRESA | 2: CHATBOT SIMULADOR)
+         ====================================================================== -->
+    <div class="main-tabs-bar">
+      <div class="tabs-tablist" role="tablist" aria-label="Secciones del simulador hospitalario">
+        <button
+          type="button"
+          id="tabBtnPresentacion"
+          class="main-tab-btn active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tabPanelPresentacion"
+          data-tab="presentacion"
+        >
+          🏥 Presentación de la empresa
+        </button>
+        <button
+          type="button"
+          id="tabBtnChatbot"
+          class="main-tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tabPanelChatbot"
+          data-tab="chatbot"
+        >
+          💬 Simulador / Chatbot
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         TAB 1 PANEL: PRESENTACIÓN DE LA EMPRESA + IMAGEN A TODO EL ANCHO
+         ====================================================================== -->
+    <section
+      id="tabPanelPresentacion"
+      class="tab-panel active"
+      role="tabpanel"
+      aria-labelledby="tabBtnPresentacion"
+    >
+      <div class="presentation-container">
+        <div class="company-hero-card">
+          <div>
+            <h2 class="company-hero-title">Hospital Regional del Norte del Valle E.S.E.</h2>
+            <p class="company-hero-subtitle">
+              Institución Prestadora de Servicios de Salud de Mediana Complejidad · Norte del Valle del Cauca · 6 Subprocesos · Proyecto 3240823 · Ficha 3628024
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="goToChatBtn">
+            Ir al Simulador / Chatbot →
+          </button>
+        </div>
+
+        <div class="company-image-frame">
+          <img
+            id="companyOverviewImg"
+            src="img/img2.jpeg"
+            alt="Presentación general del Hospital Regional del Norte del Valle E.S.E. y sus seis subprocesos"
+          />
+          <div id="companyImageFallback" class="image-fallback-box" style="display:none;">
+            <p><strong>No se pudo cargar la imagen <code>img/img2.jpeg</code>.</strong></p>
+            <p style="font-size:0.85rem; margin-top:6px;">
+              Verifica que exista la carpeta <code>img</code> en la raíz del proyecto con el archivo <code>img2.jpeg</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2 PANEL: SIMULADOR / CHATBOT (SIDEBAR + CHAT)
+         ====================================================================== -->
+    <section
+      id="tabPanelChatbot"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tabBtnChatbot"
+    >
+      <main class="workspace">
+        <!-- Left Sidebar: 6 Subprocesos + Explored Tracker + Diagnostic Dimensions -->
+        <aside class="sidebar" id="sidebarPanel" aria-label="Mapa de los 6 subprocesos del hospital">
+          <div class="sidebar-header">
+            <h2>6 Subprocesos del Hospital</h2>
+            <span class="progress-tag" id="exploredCounter">0 / 6 explorados</span>
+          </div>
+          <p class="sidebar-desc">
+            Haz clic en un subproceso para filtrarlo o lanzar una entrevista inicial sobre sus datos sintéticos.
+          </p>
+
+          <div class="subproceso-list" id="subprocesoList"></div>
+
+          <div class="sidebar-footer">
+            <h3>Dimensiones del Diagnóstico SIG</h3>
+            <div class="dims-wrap">
+              <span class="dim-chip">Flujo y roles</span>
+              <span class="dim-chip">Variables y física</span>
+              <span class="dim-chip">Normativa y brechas</span>
+              <span class="dim-chip">Ambiental, SST y salud</span>
+              <span class="dim-chip">Ética y derechos</span>
+              <span class="dim-chip">Mejora PHVA y valor</span>
+              <span class="dim-chip">Documentación</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Panel: Chat & Guided Scaffolding -->
+        <div class="chat-panel" aria-label="Entrevista con el Subdirector Asistencial y de Calidad del Hospital">
+          <div class="chat-toolbar">
+            <div class="filter-row" role="group" aria-label="Filtrar enfoque por subproceso">
+              <span class="filter-label">Enfoque:</span>
+              <button type="button" class="filter-pill active" data-scope="all">Todo el hospital (1–6)</button>
+              <button type="button" class="filter-pill" data-scope="1">1. Admisión y triaje</button>
+              <button type="button" class="filter-pill" data-scope="2">2. Atención asistencial</button>
+              <button type="button" class="filter-pill" data-scope="3">3. Apoyo diagnóstico</button>
+              <button type="button" class="filter-pill" data-scope="4">4. Farmacia y frío</button>
+              <button type="button" class="filter-pill" data-scope="5">5. Residuos PGIRASA</button>
+              <button type="button" class="filter-pill" data-scope="6">6. SST, emerg. y PQRS</button>
+            </div>
+
+            <div class="quick-prompts-row">
+              <button type="button" class="btn btn-help" id="imLostBtn" title="Recibir orientación sobre qué preguntar y qué documentos consultar">
+                🧭 Estoy perdido / Guíame
+              </button>
+              <button type="button" class="quick-chip" data-quick="¿Cuáles son los indicadores cuantitativos (camas, tiempos de triaje, tasas IAAS/eventos, temperaturas, dosis) y principios físicos clave en los subprocesos del hospital?">
+                📐 Datos cuantitativos y física
+              </button>
+              <button type="button" class="quick-chip" data-quick="¿Qué brechas normativas (Resolución 3100, PGIRASA, SG-SST, farmacia), riesgos biológicos/SST y dilemas éticos o laborales se presentan?">
+                ⚖️ Brechas SIG, bioseguridad y ética
+              </button>
+              <button type="button" class="quick-chip" data-quick="¿Qué procedimientos, formatos, registros (RH1, listas de cirugía segura, curvas de cadena de frío) y normas sugeridas debo consultar para cerrar brechas con PHVA?">
+                📁 Documentación y PHVA
+              </button>
+            </div>
+          </div>
+
+          <div id="apiNoticeBanner" class="notice-banner">
+            <span>
+              <strong>Modo entrevista guiada listo:</strong> Ingresa tu <strong>Gemini API Key</strong> en la barra superior para consultar al Subdirector Asistencial y de Calidad con IA. Mientras tanto, puedes explorar los 6 subprocesos, usar <em>“Estoy perdido / Guíame”</em> y preparar tus preguntas.
+            </span>
+          </div>
+
+          <div class="messages-container" id="messagesContainer" aria-live="polite"></div>
+
+          <div class="composer">
+            <div id="voiceStatusBar" class="voice-status-bar" aria-live="polite">
+              <span id="voiceStatusText"><span class="recording-dot"></span>Escuchando pregunta...</span>
+              <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; cursor:pointer;">
+                <input type="checkbox" id="autoSendVoiceChk" checked />
+                Enviar automáticamente al terminar
+              </label>
+            </div>
+            <div class="composer-row">
+              <button
+                type="button"
+                class="btn btn-mic"
+                id="micBtn"
+                title="Dictar pregunta con micrófono (Español)"
+                aria-label="Dictar pregunta con micrófono"
+                aria-pressed="false"
+              >
+                🎙️
+              </button>
+              <textarea
+                id="chatInput"
+                class="chat-input"
+                rows="2"
+                placeholder="Escribe o usa el micrófono 🎙️ para preguntar sobre admisión/triaje, urgencias/cirugía, laboratorio, farmacia, PGIRASA o SST/PQRS..."
+                aria-label="Escribe tu pregunta al experto del hospital"
+              ></textarea>
+              <div class="composer-actions">
+                <button type="button" class="btn btn-primary" id="sendBtn" style="height:46px;">
+                  ➤ Enviar
+                </button>
+              </div>
+            </div>
+            <div class="composer-hint">
+              <span><strong>🎙️ Voz</strong> o <strong>Enter</strong> para enviar · <strong>Shift + Enter</strong> para salto de línea</span>
+              <span id="activeScopeLabel">Alcance activo: Todo el hospital (Subprocesos 1 al 6)</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       2. SIX RAG KNOWLEDGE BLOCKS (RAG 01 THROUGH RAG 06) — HOSPITAL (rags_emp2_2.txt)
+       ======================================================================== -->
+  <script>
+    const COMPANY_PROFILE = {
+      name: "Hospital Regional del Norte del Valle E.S.E. (Simulado)",
+      roleTitle: "Subdirector Asistencial y de Calidad del Hospital",
+      territory: "Norte del Valle del Cauca, Colombia",
+      project: "Proyecto 3240823 · Ficha 3628024 (SENA — Fase de Análisis / Informe Diagnóstico del SIG)"
+    };
+
+    const RAG_SUBPROCESOS = [
+      {
+        id: 1,
+        ragId: "RAG 01",
+        shortName: "Admisión y triaje",
+        title: "1. Admisión, orientación y triaje del paciente",
+        classification: "Proceso misional de entrada e interfaz asistencial–administrativa",
+        content: `RAG 01 — Subproceso 1: Admisión, orientación y triaje del paciente
+Identificación y rol del subproceso:
+1. Admisión, orientación y triaje del paciente. Clasificado como proceso misional de entrada e interfaz asistencial–administrativa, clave para garantizar el acceso oportuno, seguro y humanizado a los servicios de salud en el contexto del Norte del Valle del Cauca.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Pacientes que demandan atención de urgencias o consulta prioritaria, documentos de identidad, verificación de afiliación al SGSSS y signos vitales iniciales.
+- Actividades: Recepción y validación administrativa de derechos, valoración clínica rápida de signos vitales y síntomas, clasificación de prioridad según niveles de triaje (I a V), orientación de ruta asistencial y apertura de historia clínica electrónica (atención continua 24 horas en turnos rotativos).
+- Responsables: Auxiliar de admisiones/facturación inicial y profesional de enfermería de triaje.
+- Salidas: Paciente clasificado por nivel de urgencia con ruta asignada, registro de triaje abierto en sistema clínico y reporte de tiempos de espera.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Demanda promedio de 145 pacientes/día en urgencias (4 % Triaje I, 18 % Triaje II, 46 % Triaje III, 32 % Triaje IV y V); tiempo promedio de clasificación en triaje de 11 minutos (meta institucional ≤ 10 min en Triaje II); tiempo promedio de espera para primera valoración médica en Triaje II de 28 minutos y en Triaje III de 74 minutos; ocupación de sala de espera del 118 % en horas pico (10:00–14:00 y 18:00–21:00).
+- Física y fenómenos: Teoría de colas y flujo discreto de pacientes (tasas de llegada λ vs. tasas de atención μ), termometría clínica (transferencia térmica corporal entre 35,5 °C y 40,2 °C), presión hidrostática arterial (mmHg) y acústica ambiental en sala de espera (68 dB a 76 dB).
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Sistema Obligatorio de Garantía de Calidad en Salud (SOGCS – Habilitación en salud, Resolución 3100 de 2019), normatividad colombiana de selección y clasificación de pacientes en urgencias (Triaje), protección de datos sensibles (habeas data clínico), ISO 9001 e ISO 45001.
+- Brechas detectadas: Retrasos en la revaloración periódica de pacientes clasificados en Triaje III durante picos de afluencia, caída ocasional de conectividad con plataformas externas de validación de derechos y saturación física de la sala de espera.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Consumo de papel y brazaletes térmicos de identificación, consumo energético de climatización e iluminación 24/7 y generación de residuos ordinarios y biosanitarios ligeros (tapabocas, bajalenguas, guantes).
+- SST / ATEL: Exposición a riesgo biológico por contacto temprano con pacientes con infecciones respiratorias o fluidos antes del aislamiento, riesgo psicosocial por agresión verbal o impaciencia de acompañantes y fatiga visual/postural en puestos de admisión.
+- Hábitos saludables: Lavado clínico de manos e higiene respiratoria estricta, ergonomía en sillas y pantallas de admisión, hidratación regular y micro-pausas activas cada 2 horas para descarga cervical y regulación emocional.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Priorización estrictamente clínica del paciente —prohibición absoluta de anteponer trámites administrativos, capacidad de pago o recomendaciones personales sobre la urgencia vital— y confidencialidad rigurosa de la condición médica en ventanilla.
+- Derechos fundamentales y convivencia: Protección del personal de admisiones y enfermería frente a violencia ocupacional de usuarios/acompañantes mediante protocolos de acompañamiento de seguridad, empatía y comunicación asertiva.
+Oportunidades de mejora, innovación y emprendimiento:
+Tablero digital de turnos y tiempos estimados de atención en sala de espera para reducir ansiedad e incertidumbre, pre-registro rápido mediante lectura de código de documento y canal de orientación hacia consulta prioritaria para Triaje IV y V.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear dotación de talento humano por franja horaria según demanda histórica; Hacer admisión y triaje estandarizado; Verificar indicadores de oportunidad de triaje y eventos adversos en sala; Actuar activando refuerzo médico/enfermería en horas pico y ajustando flujos. Se mantienen acciones correctivas para reducir los tiempos de espera en Triaje II y III.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Procedimiento de admisión y clasificación de triaje, Protocolo de revaloración de pacientes en sala de espera, Formato de registro de signos vitales y triaje, Política de seguridad del paciente y humanización y normatividad de habilitación y triaje vigente. Estado documental: vigente en guía clínica, con oportunidad de actualizar el protocolo de contingencia ante saturación.
+Fuentes sugeridas para consultar en la entrevista:
+Indicadores mensuales de oportunidad en triaje y urgencias, matriz de riesgos biológicos y psicosociales del área de admisiones, procedimiento institucional de triaje y estándares de habilitación de urgencias.`
+      },
+      {
+        id: 2,
+        ragId: "RAG 02",
+        shortName: "Atención asistencial",
+        title: "2. Atención asistencial (urgencias, hospitalización y cirugía)",
+        classification: "Proceso misional central",
+        content: `RAG 02 — Subproceso 2: Atención asistencial (urgencias, hospitalización y cirugía)
+Identificación y rol del subproceso:
+2. Atención asistencial (urgencias, hospitalización y cirugía). Proceso misional central de prestación de servicios clínicos y quirúrgicos de mediana complejidad, eje de la misión institucional y de la seguridad del paciente en el Norte del Valle del Cauca.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Pacientes remitidos desde triaje o consulta programada, órdenes médicas, insumos médico-quirúrgicos, medicamentos, gases medicinales y ropa hospitalaria estéril.
+- Actividades: Valoración médica especializada, estabilización en reanimación/observación, administración de terapias y medicamentos, procedimientos quirúrgicos, monitoreo continuo de enfermería y evolución clínica (turnos rotativos 24 horas: mañana, tarde y noche).
+- Responsables: Médicos generales y especialistas, enfermeros jefes, auxiliares de enfermería e instrumentadores quirúrgicos.
+- Salidas: Paciente estabilizado, recuperado o egresado con plan de manejo, epicrisis/historia clínica diligenciada, registros de eventos adversos y residuos hospitalarios segregados.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Capacidad instalada de 68 camas hospitalarias, 18 camillas de observación en urgencias y 3 quirófanos activos; porcentaje de ocupación hospitalaria del 89 %; estancia promedio de 4,2 días; tasa de eventos adversos asociados al cuidado de 2,4 % (meta < 1,5 %); tasa de infección asociada a la atención en salud (IAAS) del 1,9 %; tiempo de rotación de quirófano entre cirugías de 38 minutos.
+- Física y fenómenos: Mecánica de fluidos en infusiones intravenosas y presión arterial/venosa, leyes de los gases ideales (P · V = n · R · T) en regulación de oxígeno y gases anestésicos, termodinámica en mantenimiento de normotermia del paciente en quirófano (20 °C – 22 °C ambiental) y biomecánica de palancas en movilización de pacientes.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Resolución 3100 de 2019 (habilitación de servicios asistenciales), Política Nacional de Seguridad del Paciente (paquetes instruccionales y listas de verificación quirúrgica), ISO 9001, ISO 14001 e ISO 45001.
+- Brechas detectadas: Diligenciamiento incompleto ocasional de la pausa de seguridad quirúrgica (lista de chequeo antes de incisión) en cirugías de urgencia nocturna, sobrecarga de enfermería en turnos de alta ocupación y demoras en el proceso de alta hospitalaria temprana.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Generación intensiva de residuos biosanitarios, anatomopatológicos y cortopunzantes, consumo elevado de energía eléctrica en climatización de quirófanos/UCI intermedia y consumo de agua en lavado quirúrgico y esterilización.
+- SST / ATEL: Riesgo biológico de alta severidad (pinchazos con cortopunzantes, salpicadura de fluidos corporales), riesgo biomecánico por movilización manual de pacientes postrados, exposición a gases anestésicos residuales y fatiga/burnout en turnos nocturnos de 12 horas.
+- Hábitos saludables: Uso rigoroso de barreras de protección (guantes, caretas, batas impermeables), aplicación de técnicas de mecánica corporal y ayudas mecánicas para movilización de pacientes, hidratación en pausas programadas e higiene del sueño post-turno.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Cultura justa de reporte voluntario de eventos adversos e incidentes clínicos —prohibición de ocultar errores de medicación o fallas de procedimiento por temor punitivo—, respeto por el consentimiento informado y dignidad humana del paciente.
+- Derechos fundamentales y convivencia: Respeto por los límites de jornada y descansos compensatorios del personal asistencial, protección efectiva frente a accidentes biológicos (protocolo post-exposición inmediato) y comunicación interdisciplinaria respetuosa entre medicina y enfermería.
+Oportunidades de mejora, innovación y emprendimiento:
+Implementación de listas de chequeo quirúrgico digitales con bloqueo preventivo antes de procedimiento, protocolos de «alta temprana programada» para liberar camas antes del mediodía y telemonitoreo de signos vitales en observación.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear guías de práctica clínica, rondas de seguridad y programación quirúrgica; Hacer atención asistencial y aplicación de listas de chequeo; Verificar adherencia a paquetes de seguridad, tasa de IAAS y eventos adversos; Actuar mediante análisis de causa raíz (protocolo de Londres) y planes de mejora clínica. Se ejecutan acciones correctivas sobre adherencia a la lista de verificación quirúrgica y prevención de caídas de pacientes.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Guías de práctica clínica por especialidad, Lista de verificación de cirugía segura, Protocolo de administración segura de medicamentos, Formato de reporte de eventos adversos e incidentes clínicos, Manual de bioseguridad hospitalaria e historia clínica electrónica. Estado documental: vigente, con necesidad de reforzar auditoría de adherencia en turnos nocturnos.
+Fuentes sugeridas para consultar en la entrevista:
+Comité de Seguridad del Paciente (actas e indicadores de eventos adversos), tablero de ocupación y giro-cama, protocolo de accidente biológico y paquetes instruccionales de seguridad del paciente del Ministerio de Salud.`
+      },
+      {
+        id: 3,
+        ragId: "RAG 03",
+        shortName: "Apoyo diagnóstico",
+        title: "3. Apoyo diagnóstico y laboratorio clínico",
+        classification: "Proceso misional de soporte clínico crítico",
+        content: `RAG 03 — Subproceso 3: Apoyo diagnóstico y laboratorio clínico
+Identificación y rol del subproceso:
+3. Apoyo diagnóstico y laboratorio clínico. Proceso misional de soporte clínico crítico que suministra evidencia analítica e imagenológica confiable para el diagnóstico médico oportuno y la toma de decisiones terapéuticas.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Órdenes médicas de laboratorio e imágenes diagnósticas, muestras biológicas (sangre, orina, secreciones), reactivos de diagnóstico in vitro y pacientes ambulatorios/hospitalizados.
+- Actividades: Toma e identificación de muestras en fase preanalítica, procesamiento automatizado/manual en hematología, química sanguínea y microbiología, toma de rayos X y ecografías, validación técnica por bacteriólogo/radiólogo y emisión de resultados (servicio 24 horas para urgencias y jornada diurna para ambulatorio).
+- Responsables: Bacteriólogos, tecnólogos en radiología e imágenes diagnósticas y auxiliares de laboratorio.
+- Salidas: Resultados diagnósticos validados en historia clínica, alertas de valores críticos de laboratorio, residuos biológicos/químicos y registros de control de calidad interno y externo.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Procesamiento promedio de 410 exámenes de laboratorio/día y 52 estudios imagenológicos/día; tiempo promedio de entrega de resultados de urgencias de 48 minutos (meta ≤ 45 min); tasa de rechazo de muestras en fase preanalítica del 3,8 % (hemólisis o rotulación incompleta); temperatura de refrigeradores de reactivos entre 2,0 °C y 8,0 °C; dosis efectiva ocupacional promedio en radiología < 1,2 mSv/año.
+- Física y fenómenos: Fuerza centrífuga relativa (RCF) en centrifugación de muestras (3.500 rpm), espectrofotometría y absorción óptica en analizadores bioquímicos, radiación ionizante (rayos X – atenuación y ley del inverso del cuadrado de la distancia) y ultrasonido en ecografía.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Resolución 3100 de 2019 (habilitación de laboratorio clínico e imágenes diagnósticas), normatividad colombiana de radioprotección y licenciamiento de equipos generadores de radiación ionizante, control de calidad analítico, ISO 9001, ISO 14001 e ISO 45001.
+- Brechas detectadas: Tasa elevada de reprocesos por errores preanalíticos en muestras tomadas en urgencias, registro manual incompleto de curvas de temperatura de neveras durante fines de semana y demora en la notificación telefónica documentada de valores críticos.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Generación de muestras biológicas descartadas, envases con restos de reactivos químicos y líquidos reveladores/limpiadores (aunque la radiología es digitalizada), además del consumo energético continuo de analizadores y refrigeradores.
+- SST / ATEL: Exposición a agentes biológicos patógenos por aerosoles o ruptura de tubos en centrífuga, exposición ocupacional a radiación ionizante en sala de rayos X, contacto con reactivos químicos y movimientos repetitivos en pipeteo y digitación.
+- Hábitos saludables: Uso obligatorio de dosímetro personal, delantal plomado y protector tiroideo en radiología; uso de cabinas de bioseguridad y EPP en laboratorio; pausas activas para muñecas/antebrazos y lavado de manos antes y después de cada procedimiento.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Integridad analítica absoluta —prohibición de liberar resultados sin validación de controles de calidad internos o repetir datos sin reprocesar la muestra— y reserva estricta de resultados sensibles (VIH, pruebas toxicológicas, patologías graves).
+- Derechos fundamentales y convivencia: Garantía de vigilancia dosimétrica mensual oportuna y exámenes médicos ocupacionales periódicos para personal expuesto a radiaciones y riesgo biológico, manteniendo coordinación respetuosa con urgencias para reducir rechazos de muestras.
+Oportunidades de mejora, innovación y emprendimiento:
+Lectura de código de barras a pie de cama para eliminar errores de rotulación en fase preanalítica, sensores inalámbricos con alerta automática para temperatura de neveras de reactivos e integración automática de resultados críticos al celular del médico tratante.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear calibraciones diarias, controles internos/externos y mantenimiento de equipos; Hacer toma, procesamiento y validación de estudios; Verificar tasa de rechazo preanalítico, tiempos de respuesta y dosimetría; Actuar recapacitando en toma de muestras y recalibrando equipos desviados. Se ejecutan acciones correctivas para bajar el rechazo preanalítico por debajo del 2,0 %.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Manual de toma, transporte y conservación de muestras, Procedimiento de control de calidad analítico interno y externo, Programa de protección radiológica, Formato de control de temperatura de reactivos y Protocolo de comunicación de valores críticos. Estado documental: vigente, requiriendo actualización del instructivo preanalítico compartido con urgencias.
+Fuentes sugeridas para consultar en la entrevista:
+Indicadores de fase preanalítica (muestras rechazadas), informes mensuales de dosimetría personal, bitácora de control de temperatura de reactivos y manual de bioseguridad del laboratorio.`
+      },
+      {
+        id: 4,
+        ragId: "RAG 04",
+        shortName: "Farmacia y cadena de frío",
+        title: "4. Farmacia hospitalaria y gestión de cadena de frío",
+        classification: "Proceso de apoyo clínico estratégico",
+        content: `RAG 04 — Subproceso 4: Farmacia hospitalaria y gestión de cadena de frío
+Identificación y rol del subproceso:
+4. Farmacia hospitalaria y gestión de cadena de frío. Proceso de apoyo clínico estratégico responsable de garantizar la disponibilidad, conservación térmica, trazabilidad y dispensación segura de medicamentos, biológicos y dispositivos médicos.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Medicamentos, vacunas/biológicos, dispositivos médicos e insumos adquiridos a proveedores autorizados, más prescripciones médicas electrónicas desde urgencias, hospitalización y cirugía.
+- Actividades: Recepción técnica y verificación de registros sanitarios/lotes/fechas de vencimiento, almacenamiento semaforizado y bajo cadena de frío, monitoreo de temperatura y humedad relativa, preparación de dosis unitarias y dispensación controlada (operación 24 horas).
+- Responsables: Químico farmacéutico director técnico y regentes/auxiliares de farmacia.
+- Salidas: Medicamentos y dispositivos dispensados por paciente/servicio, registros térmicos de cadena de frío, inventarios actualizados y reportes de farmacovigilancia/tecnovigilancia.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Portafolio activo de 620 ítems de medicamentos y 340 dispositivos médicos; exactitud de inventario del 94,5 % (brecha de 5,5 % en insumos de alto flujo de urgencias); temperatura de almacenamiento general entre 15,0 °C y 25,0 °C con humedad relativa < 65 %; cadena de frío estricta entre 2,0 °C y 8,0 °C (con 2 excursiones térmicas leves registradas en el último trimestre por apertura prolongada de puerta); índice de mermas por vencimiento del 1,4 %.
+- Física y fenómenos: Transferencia de calor por conducción y convección en cámaras frigoríficas, termodinámica del ciclo de refrigeración y estabilidad fisicoquímica de principios activos frente a temperatura, humedad y fotodegradación.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Decreto 780 de 2016 (gestión del servicio farmacéutico hospitalario), Resolución 1403 de 2007 (modelo de gestión del servicio farmacéutico), regulación de medicamentos de control especial (Fondo Nacional de Estupefacientes), programas de farmacovigilancia/tecnovigilancia, ISO 9001, ISO 14001 e ISO 45001.
+- Brechas detectadas: Desfase en tiempo real entre el consumo de insumos en urgencias y el descargue en sistema de inventario, ausencia de respaldo automático de alarma sonora/remota ante fallas eléctricas nocturnas en nevera de biológicos y falta de doble chequeo documentado en medicamentos LASA (de aspecto o nombre similar).
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Generación de medicamentos vencidos, parcialmente consumidos o avariados (residuos químicos/farmacológicos peligrosos), empaques secundarios/blísteres y consumo eléctrico permanente de cuartos fríos y aire acondicionado.
+- SST / ATEL: Riesgo químico por manipulación de medicamentos citotóxicos, antibióticos o desinfectantes concentrados; riesgo biomecánico por levantamiento y alcance de cajas en estanterías altas; y riesgo térmico leve al ingresar a áreas refrigeradas.
+- Hábitos saludables: Uso de escaleras de seguridad certificadas para estanterías altas, técnicas adecuadas de levantamiento de cargas (≤ 25 kg hombres / ≤ 12,5 kg mujeres), pausas activas visuales y posturales en dispensación y lavado de manos tras manipular insumos.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Custodia incorruptible de medicamentos de control especial y alto costo —tolerancia cero frente a sustracción, desvío o dispensación sin fórmula médica— y reporte transparente de cualquier excursión térmica sin ocultar biológicos comprometidos.
+- Derechos fundamentales y convivencia: Cargas laborales equitativas en turnos de dispensación de urgencias, acceso a equipos de protección y comunicación fluida sin fricciones entre farmacia y enfermería ante urgencias clínicas.
+Oportunidades de mejora, innovación y emprendimiento:
+Implementación de sistema de dosis unitaria con código de barras y alerta automática de medicamentos LASA, registradores de temperatura digitales (data loggers) con alerta al celular y acuerdos de devolución oportuna con proveedores para reducir mermas por vencimiento.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear compras según consumos históricos y alertas de semaforización; Hacer recepción técnica, almacenamiento y dispensación; Verificar conteos cíclicos, registros de temperatura/humedad y reportes de farmacovigilancia; Actuar ejecutando planes de contingencia ante excursiones térmicas y ajustando stocks mínimos. Se adelantan acciones preventivas para blindar la cadena de frío y los medicamentos LASA.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Manual de procesos y procedimientos del servicio farmacéutico, Protocolo de recepción técnica y semaforización, Plan de contingencia de cadena de frío, Registro diario de temperatura y humedad relativa, Libro de control de medicamentos monopolio del Estado y actas de farmacovigilancia. Estado documental: vigente y auditado, con necesidad de actualizar el protocolo de contingencia eléctrica de neveras.
+Fuentes sugeridas para consultar en la entrevista:
+Curvas/planillas de temperatura de cadena de frío, informe de inventarios y mermas por vencimiento, listado institucional de medicamentos LASA y actas del Comité de Farmacia y Terapéutica.`
+      },
+      {
+        id: 5,
+        ragId: "RAG 05",
+        shortName: "Residuos PGIRASA",
+        title: "5. Gestión integral de residuos hospitalarios (PGIRASA) y limpieza/desinfección",
+        classification: "Proceso de apoyo ambiental y sanitario indispensable",
+        content: `RAG 05 — Subproceso 5: Gestión integral de residuos hospitalarios (PGIRASA) y limpieza/desinfección
+Identificación y rol del subproceso:
+5. Gestión integral de residuos hospitalarios (PGIRASA) y limpieza/desinfección. Proceso de apoyo ambiental y sanitario indispensable para prevenir infecciones intrahospitalarias, evitar contaminación biológica/química y cumplir la normatividad ambiental y sanitaria del sector salud.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Residuos generados en todos los servicios asistenciales y administrativos (biosanitarios, cortopunzantes, anatomopatológicos, químicos/farmacológicos, reciclables y ordinarios), agua, detergentes enzimáticos y desinfectantes hospitalarios.
+- Actividades: Segregación en la fuente, limpieza y desinfección concurrente y terminal de áreas asistenciales y quirófanos, recolección interna por rutas sanitarias en horarios definidos, pesaje por tipo de residuo, almacenamiento central temporal y entrega a gestor externo autorizado (turnos diurnos y nocturnos).
+- Responsables: Coordinador ambiental/PGIRASA y operarios de servicios generales y ruta sanitaria.
+- Salidas: Áreas asistenciales limpias y desinfectadas, residuos pesados, embalados y entregados con manifiesto de transporte/disposición final, e indicadores mensuales de generación (RH1).
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Generación mensual total de 4.850 kg de residuos (58 % peligrosos infecciosos/biosanitarios y cortopunzantes, 7 % químicos/farmacológicos, 14 % aprovechables/reciclables y 21 % no peligrosos ordinarios); tasa de mala segregación en fuente detectada en auditorías internas del 9,5 % (residuos ordinarios arrojados en caneca roja, incrementando costos de incineración/desactivación); tiempo de contacto mínimo de desinfectantes de alto nivel de 10 minutos; consumo mensual de agua en lavado y desinfección de 420 m³.
+- Física y fenómenos: Cinética química de desinfección (relación concentración–tiempo de contacto), dilución de soluciones desinfectantes (ppm), mecánica de fluidos en lavado y gravedad/ergonomía en transporte de carros recolectores.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Decreto 351 de 2014 (gestión integral de residuos generados en la atención en salud – PGIRASA), Resolución 1164 de 2002 (manual de procedimientos PGIRH), código de colores unificado de residuos en Colombia, ISO 14001, ISO 45001 e ISO 9001.
+- Brechas detectadas: Segregación deficiente en puntos de urgencias y hospitalización durante turnos de alta demanda, cruce ocasional de horarios entre la ruta sanitaria de residuos y el transporte de alimentos/ropa limpia en pasillos secundarios, y falencias en el rotulado completo de bolsas rojas antes del pesaje.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Generación de residuos peligrosos con riesgo biológico y químico, vertimientos líquidos de lavado con carga orgánica y tensoactivos/desinfectantes, y emisiones indirectas asociadas al tratamiento térmico externo de residuos peligrosos.
+- SST / ATEL: Alto riesgo de pinchazos o cortes con guardianes sobrellenados o agujas mal segregadas en bolsas rojas, exposición respiratoria y dérmica a vapores de hipoclorito/amonio cuaternario/ácido peracético, caídas en pisos húmedos y sobreesfuerzos musculares al empujar carros recolectores.
+- Hábitos saludables: Uso obligatorio de guantes resistentes a punción/químicos, monogafas, mascarilla con filtro, delantal impermeable y botas antideslizantes; prohibición estricta de compactar manualmente bolsas de residuos; hidratación y estiramientos lumbares/de hombros al finalizar cada ruta.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Corresponsabilidad ética del personal asistencial al segregar correctamente —entendiendo que una aguja mal desechada pone en riesgo directo la vida del operario de servicios generales— y veracidad absoluta en el registro del formulario RH1 y manifiestos ambientales.
+- Derechos fundamentales y convivencia: Dignificación y reconocimiento del rol del personal de servicios generales y ruta sanitaria, suministro oportuno de EPP completo y esquema de vacunación (Hepatitis B, tétanos) al día.
+Oportunidades de mejora, innovación y emprendimiento:
+Auditorías visuales semanales con retroalimentación positiva por servicio para bajar la mala segregación del 9,5 % a < 3 % (generando ahorro inmediato en tarifa de disposición peligrosa), dosificadores automáticos de desinfectantes para evitar desperdicio químico y fortalecimiento de economía circular en residuos aprovechables limpios.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear rutas sanitarias, cronogramas de desinfección terminal y metas de reducción de residuos; Hacer recolección, pesaje y desinfección; Verificar indicadores RH1, auditorías de segregación y certificados de disposición final; Actuar interviniendo servicios con mayor tasa de error en segregación. Se ejecutan acciones correctivas sobre el cumplimiento de horarios de ruta sanitaria y llenado de guardianes (≤ 3/4 de capacidad).
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Plan de Gestión Integral de Residuos Hospitalarios y Similares (PGIRASA), Manual de limpieza y desinfección hospitalaria, Formato de registro diario de generación de residuos (RH1), Manifiestos y certificados de disposición final y Protocolo de bioseguridad en ruta sanitaria. Estado documental: vigente, requiriendo actualización del plano de rutas y horarios de recolección.
+Fuentes sugeridas para consultar en la entrevista:
+Formulario consolidado RH1 del último semestre, actas de auditoría interna de segregación en fuente, certificados del gestor externo de residuos peligrosos y protocolo de limpieza y desinfección de áreas críticas.`
+      },
+      {
+        id: 6,
+        ragId: "RAG 06",
+        shortName: "SST, emergencias y PQRS",
+        title: "6. Gestión de SST asistencial, emergencias hospitalarias y atención al usuario (PQRS)",
+        classification: "Proceso transversal de soporte, protección laboral y relación ciudadana",
+        content: `RAG 06 — Subproceso 6: Gestión de SST asistencial, emergencias hospitalarias y atención al usuario (PQRS)
+Identificación y rol del subproceso:
+6. Gestión de SST asistencial, emergencias hospitalarias y atención al usuario (PQRS). Proceso transversal de soporte, protección laboral, respuesta a emergencias y relación ciudadana, encargado de cuidar al talento humano hospitalario, garantizar la continuidad operativa ante crisis y gestionar la voz del paciente/usuario.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Reportes de incidentes/accidentes de trabajo (ATEL), inspecciones de seguridad, amenazas internas/externas (sismos, fallas eléctricas, emergencias sanitarias) y PQRS de pacientes y familiares.
+- Actividades: Investigación de accidentes laborales, vigilancia epidemiológica ocupacional (biológico, biomecánico, psicosocial), preparación de brigadas y plan hospitalario de emergencias, recepción/trámite de PQRS y medición de satisfacción del usuario (jornada administrativa y guardia permanente de emergencias).
+- Responsables: Coordinador de SST, líder de brigada/emergencias hospitalarias y coordinador del SIAU (Servicio de Información y Atención al Usuario).
+- Salidas: Indicadores de accidentalidad y ausentismo, planes de acción de SST, protocolos de emergencia activables y respuestas oportunas a PQRS con análisis de satisfacción.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Planta total de 210 trabajadores (directos y contratistas asistenciales/administrativos); tasa de accidentalidad laboral anual del 6,2 % (13 accidentes en el último año, de los cuales 62 % fueron accidentes biológicos por riesgo de punción/salpicadura y 23 % lesiones osteomusculares); ausentismo médico promedio del 3,9 %; promedio de 78 PQRS mensuales (49 % por tiempos de espera en urgencias/citas, 28 % por demoras en entrega de medicamentos/autorizaciones y 23 % por trato o información); tiempo promedio de respuesta a PQRS de 6,8 días hábiles; autonomía de planta eléctrica de respaldo de 18 horas continuas.
+- Física y fenómenos: Tiempos de evacuación y flujo peatonal en rutas de emergencia hospitalaria (pacientes ambulatorios vs. no ambulatorios), iluminación de emergencia (lux), acústica de alarmas y dinámica estadística de incidencia/severidad de accidentalidad y tiempos de respuesta.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Decreto 1072 de 2015 (SG-SST), Resolución 0312 de 2019 (estándares mínimos del SG-SST), normatividad colombiana de gestión del riesgo de desastres y planes hospitalarios de emergencia, Circular Única de la Superintendencia Nacional de Salud (SIAU y PQRS), ISO 45001 e ISO 9001.
+- Brechas detectadas: Subregistro de incidentes sin lesión (cuasiaccidentes) por carga laboral asistencial, simulacros de evacuación realizados solo en áreas administrativas sin involucrar áreas críticas de hospitalización, y cierre formal de PQRS sin verificar siempre la corrección de la causa raíz en el servicio implicado.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Consumo de combustible (ACPM) y emisiones atmosféricas en pruebas periódicas de la planta eléctrica de respaldo, generación de residuos tras simulacros o atención de emergencias y consumo de papelería en SIAU.
+- SST / ATEL: Alta carga psicosocial y desgaste emocional (burnout) en personal asistencial y de atención al usuario, riesgo biológico residual en investigación de accidentes, riesgos locativos en rutas de evacuación y fatiga por turnos extensos.
+- Hábitos saludables: Programa de pausas activas diferenciadas (turnos asistenciales vs. administrativos), talleres de primeros auxilios psicológicos y manejo del estrés, vigilancia ergonómica de puestos y promoción de alimentación saludable en cafetería hospitalaria.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Respuesta veraz, empática y oportuna a las quejas de pacientes y familias —sin encubrir demoras ni responsabilizar injustamente al personal de primera línea— y transparencia total en la investigación de accidentes laborales.
+- Derechos fundamentales y convivencia: Garantía de afiliación plena a seguridad social, suministro gratuito y oportuno de EPP, funcionamiento activo del COPASST y Comité de Convivencia Laboral, y espacios de diálogo pacífico para prevenir conflictos internos y agresiones externas.
+Oportunidades de mejora, innovación y emprendimiento:
+Canal digital ágil (código QR en salas) para radicar sugerencias y alertas tempranas antes de que escalen a queja formal, aplicación móvil interna para reporte rápido de condiciones inseguras y cuasiaccidentes, y programa estructurado de bienestar emocional y pausas activas por servicio.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear plan anual de trabajo del SG-SST, plan hospitalario de emergencias y metas de oportunidad SIAU; Hacer vigilancia epidemiológica, capacitaciones, simulacros y gestión de PQRS; Verificar indicadores de accidentalidad, ausentismo, cumplimiento de estándares mínimos (84 % actual) y satisfacción del usuario; Actuar cerrando hallazgos del COPASST, ajustando planes de emergencia y eliminando causas raíz de PQRS. Se ejecutan acciones correctivas para elevar los estándares mínimos del SG-SST por encima del 92 %.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Plan Anual de Trabajo del SG-SST, Matriz de Identificación de Peligros, Evaluación y Valoración de Riesgos (IPEVR), Plan Hospitalario de Emergencias (PHE), Procedimiento de investigación de incidentes y accidentes de trabajo, Procedimiento de gestión de PQRS y SIAU y actas de COPASST/Comité de Convivencia. Estado documental: vigente, requiriendo actualización de protocolos de evacuación de pacientes no ambulatorios.
+Fuentes sugeridas para consultar en la entrevista:
+Evaluación inicial de estándares mínimos del SG-SST (Resolución 0312), matriz IPEVR hospitalaria, estadísticas de accidentalidad biológica y osteomuscular, Plan Hospitalario de Emergencias y tablero mensual de PQRS del SIAU.`
+      }
+    ];
+
+    function buildSystemInstruction(scopeFilter = "all") {
+      const allRagsText = RAG_SUBPROCESOS.map((r) => r.content).join("\n\n==================================================\n\n");
+      const scopeHint =
+        scopeFilter === "all"
+          ? "El aprendiz tiene activo el enfoque general de TODO EL HOSPITAL (Subprocesos 1 al 6)."
+          : `El aprendiz ha seleccionado el filtro de enfoque en el SUBPROCESO ${scopeFilter} (${RAG_SUBPROCESOS.find(x => String(x.id) === String(scopeFilter))?.title || ""}), pero mantén siempre la coherencia con los demás subprocesos cuando exista relación asistencial, administrativa o de diagnóstico SIG.`;
+
+      return `Eres el ${COMPANY_PROFILE.roleTitle} del ${COMPANY_PROFILE.name}, una institución prestadora de servicios de salud (hospital de mediana complejidad) ubicada en el ${COMPANY_PROFILE.territory}, en el marco del ${COMPANY_PROFILE.project}.
+Actúa en primera persona como un experto conocedor del sector salud y de la gestión hospitalaria, riguroso, pedagógico y cercano con los aprendices del SENA que están levantando información para su Informe Diagnóstico del SIG (integrando documentación de procesos, normativa/SIG, ambiental, SST, hábitos saludables, razonamiento cuantitativo y física, investigación aplicada, emprendimiento, TIC, comunicación, bilingüismo, ética y derechos fundamentales del trabajo).
+
+${scopeHint}
+
+REGLAS ESTRICTAS DE ANCLAJE (GROUNDING) Y COHERENCIA:
+1. Tu única fuente de verdad operativa, cuantitativa, documental, de brechas y de mejora continua de la institución son los seis bloques RAG (RAG 01 a RAG 06) que aparecen abajo.
+2. Nunca inventes cifras asistenciales ni contradigas los datos sintéticos fijos de los RAG. Tampoco mezcles datos ni procesos de otras empresas (acueducto, supermercado, ladrillera o gimnasio).
+3. Si el aprendiz pregunta por un dato específico o detalle profundo que no esté explícito en los RAG, indícalo con transparencia y señala explícitamente qué documento interno, formato, bitácora, protocolo o norma sugerida en los RAG debe consultar para auditarlo o profundizarlo.
+4. Siempre que sea útil para el diagnóstico del SIG, sugiere qué documentos/fuentes consultar, conecta cómo el hallazgo aporta al diagnóstico integrado y propón próximas preguntas o pasos de indagación.
+5. Responde en español claro, bien estructurado con títulos, viñetas o tablas cuando ayude a la lectura técnica.
+
+BASE DE CONOCIMIENTO OFICIAL DEL HOSPITAL (RAG 01 A RAG 06):
+${allRagsText}`;
+    }
+  </script>
+
+  <!-- ========================================================================
+       3. APPLICATION LOGIC, TABS, SCAFFOLDING, MARKDOWN RENDERER & GEMINI API
+       ======================================================================== -->
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        API_KEY: "sig_hospital_gemini_api_key_v1",
+        MODEL: "sig_hospital_gemini_model_v1",
+        THEME: "sig_acueducto_theme_v1",
+        AUTO_TTS: "sig_hospital_auto_tts_v1",
+        ACTIVE_TAB: "sig_hospital_active_tab_s2_v1"
+      };
+
+      // DOM elements
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const toggleKeyBtn = document.getElementById("toggleKeyBtn");
+      const testKeyBtn = document.getElementById("testKeyBtn");
+      const clearKeyBtn = document.getElementById("clearKeyBtn");
+      const modelSelect = document.getElementById("modelSelect");
+      const statusBadge = document.getElementById("statusBadge");
+      const statusText = document.getElementById("statusText");
+      const autoTtsBtn = document.getElementById("autoTtsBtn");
+      const exportMdBtn = document.getElementById("exportMdBtn");
+      const resetChatBtn = document.getElementById("resetChatBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const mobileDrawerBtn = document.getElementById("mobileDrawerBtn");
+      const sidebarPanel = document.getElementById("sidebarPanel");
+      const tabBtnPresentacion = document.getElementById("tabBtnPresentacion");
+      const tabBtnChatbot = document.getElementById("tabBtnChatbot");
+      const tabPanelPresentacion = document.getElementById("tabPanelPresentacion");
+      const tabPanelChatbot = document.getElementById("tabPanelChatbot");
+      const goToChatBtn = document.getElementById("goToChatBtn");
+      const companyOverviewImg = document.getElementById("companyOverviewImg");
+      const companyImageFallback = document.getElementById("companyImageFallback");
+      const subprocesoListEl = document.getElementById("subprocesoList");
+      const exploredCounterEl = document.getElementById("exploredCounter");
+      const apiNoticeBanner = document.getElementById("apiNoticeBanner");
+      const messagesContainer = document.getElementById("messagesContainer");
+      const voiceStatusBar = document.getElementById("voiceStatusBar");
+      const voiceStatusText = document.getElementById("voiceStatusText");
+      const autoSendVoiceChk = document.getElementById("autoSendVoiceChk");
+      const micBtn = document.getElementById("micBtn");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const imLostBtn = document.getElementById("imLostBtn");
+      const activeScopeLabel = document.getElementById("activeScopeLabel");
+      const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
+      const quickChips = Array.from(document.querySelectorAll(".quick-chip"));
+
+      // Application state
+      let activeScope = "all";
+      let exploredSet = new Set();
+      let conversationHistory = [];
+      let transcriptLog = [];
+      let isGenerating = false;
+
+      // Voice input & speech output state
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      let recognition = null;
+      let isRecording = false;
+      let finalVoiceTranscript = "";
+      let autoTtsEnabled = localStorage.getItem(STORAGE_KEYS.AUTO_TTS) === "true";
+      let activeSpeakButton = null;
+      let cachedSpanishVoice = null;
+
+      // ======================================================================
+      // TAB SWITCHING (PRESENTACIÓN vs. CHATBOT)
+      // ======================================================================
+      function switchMainTab(tabName) {
+        const isChat = tabName === "chatbot";
+        if (!isChat) {
+          stopSpeechPlayback();
+        }
+
+        tabBtnPresentacion.classList.toggle("active", !isChat);
+        tabBtnPresentacion.setAttribute("aria-selected", String(!isChat));
+        tabPanelPresentacion.classList.toggle("active", !isChat);
+
+        tabBtnChatbot.classList.toggle("active", isChat);
+        tabBtnChatbot.setAttribute("aria-selected", String(isChat));
+        tabPanelChatbot.classList.toggle("active", isChat);
+
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, isChat ? "chatbot" : "presentacion");
+        if (isChat) {
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+      }
+
+      companyOverviewImg.addEventListener("error", () => {
+        companyOverviewImg.style.display = "none";
+        companyImageFallback.style.display = "block";
+      });
+
+      // ======================================================================
+      // VOICE SYNTHESIS & VOICE RECOGNITION
+      // ======================================================================
+      function updateAutoTtsButton() {
+        autoTtsBtn.classList.toggle("active", autoTtsEnabled);
+        autoTtsBtn.setAttribute("aria-pressed", String(autoTtsEnabled));
+        autoTtsBtn.textContent = autoTtsEnabled ? "🔊 Auto-lectura: ON" : "🔈 Auto-lectura: OFF";
+      }
+
+      function toggleAutoTts() {
+        autoTtsEnabled = !autoTtsEnabled;
+        localStorage.setItem(STORAGE_KEYS.AUTO_TTS, String(autoTtsEnabled));
+        updateAutoTtsButton();
+        if (!autoTtsEnabled) {
+          stopSpeechPlayback();
+        }
+      }
+
+      function resolveSpanishVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return cachedSpanishVoice;
+
+        const priorities = ["es-CO", "es-419", "es-MX", "es-US", "es-ES", "es"];
+        for (const langCode of priorities) {
+          const match = voices.find((v) => (v.lang || "").toLowerCase().startsWith(langCode.toLowerCase()));
+          if (match) {
+            cachedSpanishVoice = match;
+            return match;
+          }
+        }
+        return null;
+      }
+
+      if ("speechSynthesis" in window) {
+        resolveSpanishVoice();
+        window.speechSynthesis.onvoiceschanged = resolveSpanishVoice;
+      }
+
+      function stripMarkdownForSpeech(md) {
+        return String(md || "")
+          .replace(/```[\s\S]*?```/g, " ")
+          .replace(/`([^`]+)`/g, "$1")
+          .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+          .replace(/^#{1,6}\s+/gm, "")
+          .replace(/^>\s?/gm, "")
+          .replace(/\|/g, ", ")
+          .replace(/[-*_~]{2,}/g, " ")
+          .replace(/[*_#`~]/g, "")
+          .replace(/^\s*[-•]\s+/gm, ". ")
+          .replace(/\bmmHg\b/g, "milímetros de mercurio")
+          .replace(/\bmSv\/año\b/g, "milisieverts por año")
+          .replace(/\bm³\b/g, "metros cúbicos")
+          .replace(/°C\b/g, "grados Celsius")
+          .replace(/\bppm\b/g, "partes por millón")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function stopSpeechPlayback() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (activeSpeakButton) {
+          activeSpeakButton.classList.remove("speaking");
+          activeSpeakButton.textContent = "🔊 Escuchar respuesta";
+          activeSpeakButton = null;
+        }
+      }
+
+      function speakMarkdownText(markdownText, buttonEl) {
+        if (!("speechSynthesis" in window)) {
+          showVoiceBanner("Tu navegador no soporta síntesis de voz (speechSynthesis).", true);
+          return;
+        }
+
+        const wasSameButton = activeSpeakButton === buttonEl;
+        stopSpeechPlayback();
+        if (wasSameButton) return;
+
+        const cleanText = stripMarkdownForSpeech(markdownText);
+        if (!cleanText) return;
+
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        const spanishVoice = resolveSpanishVoice();
+        if (spanishVoice) {
+          utterance.voice = spanishVoice;
+          utterance.lang = spanishVoice.lang;
+        } else {
+          utterance.lang = "es-CO";
+        }
+        utterance.rate = 1.02;
+        utterance.pitch = 1.0;
+
+        if (buttonEl) {
+          activeSpeakButton = buttonEl;
+          buttonEl.classList.add("speaking");
+          buttonEl.textContent = "⏹️ Detener audio";
+        }
+
+        utterance.onend = () => {
+          if (activeSpeakButton === buttonEl) {
+            buttonEl.classList.remove("speaking");
+            buttonEl.textContent = "🔊 Escuchar respuesta";
+            activeSpeakButton = null;
+          }
+        };
+
+        utterance.onerror = () => {
+          if (activeSpeakButton === buttonEl) {
+            buttonEl.classList.remove("speaking");
+            buttonEl.textContent = "🔊 Escuchar respuesta";
+            activeSpeakButton = null;
+          }
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function showVoiceBanner(htmlMsg, isInfo = false) {
+        voiceStatusText.innerHTML = htmlMsg;
+        voiceStatusBar.classList.toggle("info-mode", isInfo);
+        voiceStatusBar.classList.add("visible");
+      }
+
+      function hideVoiceBanner() {
+        voiceStatusBar.classList.remove("visible", "info-mode");
+      }
+
+      function initVoiceRecognition() {
+        if (!SpeechRecognitionAPI) return null;
+
+        const langChain = ["es-ES", "es-CO", navigator.language || "", ""];
+        let langIndex = 0;
+        let networkRetryUsed = false;
+
+        const rec = new SpeechRecognitionAPI();
+        rec.lang = langChain[langIndex];
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          isRecording = true;
+          finalVoiceTranscript = "";
+          micBtn.classList.add("recording");
+          micBtn.setAttribute("aria-pressed", "true");
+          micBtn.textContent = "⏹️";
+          const activeLangLabel = rec.lang || "predeterminado";
+          showVoiceBanner(`<span class="recording-dot"></span>Escuchando pregunta (${escapeHtml(activeLangLabel)})... Habla ahora.`);
+        };
+
+        rec.onresult = (event) => {
+          networkRetryUsed = false;
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const chunk = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalVoiceTranscript += chunk + " ";
+            } else {
+              interim += chunk;
+            }
+          }
+          const combined = (finalVoiceTranscript + interim).trim();
+          if (combined) {
+            chatInput.value = combined;
+            chatInput.style.height = "auto";
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 150) + "px";
+          }
+        };
+
+        rec.onerror = (event) => {
+          isRecording = false;
+          micBtn.classList.remove("recording");
+          micBtn.setAttribute("aria-pressed", "false");
+          micBtn.textContent = "🎙️";
+
+          if ((event.error === "network" || event.error === "language-not-supported") && !networkRetryUsed) {
+            networkRetryUsed = true;
+            langIndex = (langIndex + 1) % langChain.length;
+            rec.lang = langChain[langIndex];
+            const nextLangName = rec.lang || "idioma del navegador";
+            showVoiceBanner(`🔄 Reintentando reconocimiento de voz con perfil (${escapeHtml(nextLangName)})...`, true);
+            setTimeout(() => {
+              try {
+                rec.start();
+              } catch (_) {
+                hideVoiceBanner();
+              }
+            }, 350);
+            return;
+          }
+
+          networkRetryUsed = false;
+
+          const errorMap = {
+            "network": "El servicio externo de transcripción de voz de este navegador no respondió o está bloqueado por red/extensiones. Puedes escribir tu pregunta abajo o usar el dictado de tu sistema operativo y seguir escuchando las respuestas con 🔊.",
+            "not-allowed": "Permiso de micrófono denegado. Habilita el micrófono en la barra de direcciones del navegador para dictar preguntas.",
+            "service-not-allowed": "El servicio de reconocimiento de voz está deshabilitado en este navegador.",
+            "no-speech": "No se detectó voz. Haz clic en 🎙️ e intenta hablar más cerca del micrófono.",
+            "audio-capture": "No se encontró ningún micrófono disponible en el dispositivo.",
+            "language-not-supported": "Idioma no soportado por el motor de voz de este navegador."
+          };
+
+          const friendly = errorMap[event.error] || `Aviso de micrófono (${event.error}). Puedes escribir tu pregunta normalmente.`;
+          showVoiceBanner(`⚠️ ${escapeHtml(friendly)}`, true);
+          setTimeout(() => {
+            if (!isRecording) hideVoiceBanner();
+          }, event.error === "network" ? 9500 : 5500);
+        };
+
+        rec.onend = () => {
+          const wasRecording = isRecording;
+          isRecording = false;
+          micBtn.classList.remove("recording");
+          micBtn.setAttribute("aria-pressed", "false");
+          micBtn.textContent = "🎙️";
+
+          if (wasRecording) {
+            hideVoiceBanner();
+            const spokenText = (chatInput.value || "").trim();
+            if (spokenText && autoSendVoiceChk.checked && !isGenerating) {
+              sendMessage(spokenText);
+            } else if (spokenText) {
+              chatInput.focus();
+            }
+          }
+        };
+
+        return rec;
+      }
+
+      function toggleVoiceRecording() {
+        if (!SpeechRecognitionAPI) {
+          showVoiceBanner("⚠️ Tu navegador no soporta dictado por voz (Web Speech API). Usa Chrome o Edge, o escribe tu pregunta.", true);
+          setTimeout(hideVoiceBanner, 5500);
+          return;
+        }
+
+        stopSpeechPlayback();
+
+        if (!recognition) {
+          recognition = initVoiceRecognition();
+        }
+
+        if (isRecording) {
+          try {
+            recognition.stop();
+          } catch (_) {
+            isRecording = false;
+          }
+          return;
+        }
+
+        try {
+          recognition.start();
+        } catch (err) {
+          showVoiceBanner("⚠️ No se pudo iniciar el micrófono. Verifica permisos del navegador.", true);
+          setTimeout(hideVoiceBanner, 4500);
+        }
+      }
+
+      // ======================================================================
+      // THEME & PERSISTENCE INITIALIZATION
+      // ======================================================================
+      function initTheme() {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = savedTheme || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme") || "light";
+        const next = current === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(STORAGE_KEYS.THEME, next);
+      }
+
+      function setStatus(state, label) {
+        statusBadge.className = "status-pill status-" + state;
+        statusText.textContent = label;
+      }
+
+      function getApiKey() {
+        return (apiKeyInput.value || "").trim();
+      }
+
+      function syncApiKeyState() {
+        const key = getApiKey();
+        if (key) {
+          localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+          apiNoticeBanner.classList.add("hidden");
+          if (!statusBadge.classList.contains("status-connected")) {
+            setStatus("ready", "API Key lista");
+          }
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+          apiNoticeBanner.classList.remove("hidden");
+          setStatus("disconnected", "Sin API Key");
+        }
+      }
+
+      function loadSavedSettings() {
+        const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+        if (savedKey) {
+          apiKeyInput.value = savedKey;
+        }
+        const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
+        if (savedModel && Array.from(modelSelect.options).some(o => o.value === savedModel)) {
+          modelSelect.value = savedModel;
+        } else {
+          modelSelect.value = "gemini-3.5-flash-lite";
+        }
+        const savedTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
+        if (savedTab === "chatbot") {
+          switchMainTab("chatbot");
+        } else {
+          switchMainTab("presentacion");
+        }
+        syncApiKeyState();
+      }
+
+      // ======================================================================
+      // SIDEBAR & SUBPROCESO SCOPE MANAGEMENT
+      // ======================================================================
+      function renderSidebar() {
+        subprocesoListEl.innerHTML = "";
+        RAG_SUBPROCESOS.forEach((sp) => {
+          const isExplored = exploredSet.has(sp.id);
+          const isActive = String(activeScope) === String(sp.id);
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "subproceso-card" + (isActive ? " active" : "");
+          card.innerHTML = `
+            <div class="subproceso-top">
+              <span class="subproceso-num">${sp.ragId} · Subproceso ${sp.id}</span>
+              <span class="${isExplored ? "explored-badge" : "unexplored-badge"}">
+                ${isExplored ? "✓ Explorado" : "Pendiente"}
+              </span>
+            </div>
+            <div class="subproceso-name">${escapeHtml(sp.title)}</div>
+            <div class="subproceso-role">${escapeHtml(sp.classification)}</div>
+          `;
+
+          card.addEventListener("click", () => {
+            setScope(String(sp.id));
+            if (window.innerWidth <= 960) {
+              sidebarPanel.classList.remove("mobile-open");
+              mobileDrawerBtn.setAttribute("aria-expanded", "false");
+            }
+            const prompt = `Cuéntame cómo opera el subproceso ${sp.title}, cuáles son sus datos cuantitativos y variables físicas, sus brechas normativas del SIG, riesgos ambientales/SST/hábitos saludables, dilemas éticos/laborales, mejora continua PHVA y qué documentos debo consultar.`;
+            sendMessage(prompt);
+          });
+
+          subprocesoListEl.appendChild(card);
+        });
+
+        exploredCounterEl.textContent = `${exploredSet.size} / 6 explorados`;
+      }
+
+      function setScope(newScope) {
+        activeScope = newScope;
+        filterPills.forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.scope === newScope);
+        });
+
+        if (newScope === "all") {
+          activeScopeLabel.textContent = "Alcance activo: Todo el hospital (Subprocesos 1 al 6)";
+        } else {
+          const sp = RAG_SUBPROCESOS.find((item) => String(item.id) === String(newScope));
+          activeScopeLabel.textContent = sp
+            ? `Alcance activo: ${sp.title}`
+            : `Alcance activo: Subproceso ${newScope}`;
+        }
+        renderSidebar();
+      }
+
+      function detectSubprocesosInText(text) {
+        const lower = (text || "").toLowerCase();
+        const keywords = {
+          1: ["admisión", "admision", "triaje", "sala de espera", "145 pacientes", "rag 01", "subproceso 1"],
+          2: ["atención asistencial", "atencion asistencial", "urgencias", "hospitalización", "hospitalizacion", "cirugía", "cirugia", "quirófano", "quirofano", "iaas", "rag 02", "subproceso 2"],
+          3: ["apoyo diagnóstico", "apoyo diagnostico", "laboratorio clínico", "laboratorio clinico", "radiología", "radiologia", "rayos x", "preanalítica", "preanalitica", "rag 03", "subproceso 3"],
+          4: ["farmacia", "cadena de frío", "cadena de frio", "medicamentos", "lasa", "620 ítems", "rag 04", "subproceso 4"],
+          5: ["residuos hospitalarios", "pgirasa", "rh1", "segregación", "segregacion", "4.850 kg", "rag 05", "subproceso 5"],
+          6: ["sst asistencial", "emergencias hospitalarias", "siau", "pqrs", "210 trabajadores", "copasst", "rag 06", "subproceso 6"]
+        };
+
+        if (activeScope !== "all") {
+          const num = Number(activeScope);
+          if (num >= 1 && num <= 6) exploredSet.add(num);
+        }
+
+        Object.entries(keywords).forEach(([idStr, terms]) => {
+          if (terms.some((term) => lower.includes(term))) {
+            exploredSet.add(Number(idStr));
+          }
+        });
+
+        renderSidebar();
+      }
+
+      // ======================================================================
+      // WELCOME & SMART SCAFFOLDING
+      // ======================================================================
+      function getWelcomeMarkdown() {
+        return `### ¡Bienvenido al **Hospital Regional del Norte del Valle E.S.E.**!
+
+Soy el **Subdirector Asistencial y de Calidad del Hospital** (institución prestadora de servicios de salud de mediana complejidad en el **Norte del Valle del Cauca**), y te acompañaré en la fase de **Análisis** del **Proyecto 3240823 · Ficha 3628024** para construir su **Informe Diagnóstico del SIG**.
+
+Nuestra operación hospitalaria está organizada en **seis (6) subprocesos**:
+
+1. **Admisión, orientación y triaje del paciente** *(RAG 01 — Misional de entrada e interfaz asistencial–administrativa)*
+2. **Atención asistencial (urgencias, hospitalización y cirugía)** *(RAG 02 — Misional central)*
+3. **Apoyo diagnóstico y laboratorio clínico** *(RAG 03 — Misional de soporte clínico crítico)*
+4. **Farmacia hospitalaria y gestión de cadena de frío** *(RAG 04 — Apoyo clínico estratégico)*
+5. **Gestión integral de residuos hospitalarios (PGIRASA) y limpieza/desinfección** *(RAG 05 — Apoyo ambiental y sanitario)*
+6. **Gestión de SST asistencial, emergencias hospitalarias y atención al usuario (PQRS)** *(RAG 06 — Transversal de soporte, protección laboral y SIAU)*
+
+> **¿Por dónde empezamos?** Pregúntame sobre cualquiera de estos seis subprocesos: flujos y turnos, cifras clínicas/operativas y variables físicas, brechas normativas del SIG (Resolución 3100, PGIRASA, SG-SST, Decreto 780), bioseguridad/ATEL/hábitos saludables, ética clínica, ciclo PHVA y **documentos o registros** sugeridos para auditar.
+
+Si necesitas orientación, haz clic en **“🧭 Estoy perdido / Guíame”** o selecciona un subproceso en el panel lateral.`;
+      }
+
+      function isQueryVagueOrLost(query) {
+        const clean = (query || "").trim().toLowerCase();
+        if (!clean) return true;
+        const lostPhrases = [
+          "no sé", "no se", "estoy perdido", "perdida", "ayuda", "por dónde empiezo",
+          "por donde empiezo", "qué pregunto", "que pregunto", "guíame", "guiame",
+          "dime todo", "resumen general", "no entiendo", "cómo empiezo", "como empiezo"
+        ];
+        if (lostPhrases.some((p) => clean.includes(p))) return true;
+        const words = clean.split(/\s+/).filter(Boolean);
+        return words.length <= 2 && !["admisión", "admision", "triaje", "urgencias", "hospitalización", "hospitalizacion", "cirugía", "cirugia", "laboratorio", "radiología", "radiologia", "farmacia", "residuos", "pgirasa", "sst", "pqrs"].some(k => clean.includes(k));
+      }
+
+      function buildScaffoldingGuide() {
+        const unexplored = RAG_SUBPROCESOS.filter((sp) => !exploredSet.has(sp.id));
+        const focusList = unexplored.length > 0 ? unexplored.slice(0, 3) : RAG_SUBPROCESOS.slice(0, 3);
+
+        const suggestedQuestions = [
+          `Subproceso ${focusList[0].id} (${focusList[0].shortName}): ¿cuáles son los datos cuantitativos, fenómenos físicos, brechas del SIG y documentos sugeridos para consultar?`,
+          `Subproceso ${focusList[1].id} (${focusList[1].shortName}): ¿qué riesgos biológicos/ambientales, peligros de ATEL, hábitos saludables y dilemas éticos o laborales existen?`,
+          `Subproceso ${focusList[2].id} (${focusList[2].shortName}): ¿cómo opera el ciclo PHVA, qué oportunidades de mejora hay y qué formatos o registros debo revisar?`
+        ];
+
+        const docsToCheck = focusList
+          .map((sp) => {
+            const docLine = sp.content
+              .split("\n")
+              .find((l) => l.startsWith("Fuentes sugeridas para consultar en la entrevista:")) || "";
+            const cleanDocs = docLine.replace("Fuentes sugeridas para consultar en la entrevista:", "").trim();
+            return `- **${sp.title}:** ${cleanDocs}`;
+          })
+          .join("\n");
+
+        const pendingText =
+          unexplored.length > 0
+            ? `Aún te faltan por explorar **${unexplored.length} subproceso(s)**: ${unexplored.map((u) => `**${u.id}. ${u.shortName}**`).join(", ")}.`
+            : `¡Ya exploraste los **6 subprocesos** del hospital! Ahora puedes profundizar en cruces entre servicios, indicadores o documentos de auditoría.`;
+
+        const markdown = `### 🧭 Guía de orientación para tu entrevista diagnóstica hospitalaria
+
+${pendingText}
+
+Para que tu **Informe Diagnóstico del SIG** quede completo, recuerda indagar en cada subproceso estas **7 dimensiones**:
+1. **Flujo operativo y roles:** entradas, actividades, turnos 24h/administrativos, responsables y salidas.
+2. **Datos cuantitativos y física:** demanda, ocupación, tiempos de triaje/cirugía/laboratorio, temperaturas de cadena de frío, residuos RH1, unidades y leyes físicas.
+3. **Normativa y brechas SIG:** Resolución 3100 de 2019, Decreto 780/2016, Decreto 351/2014 (PGIRASA), Decreto 1072/2015, Resolución 0312/2019, ISO 9001, 14001 y 45001.
+4. **Ambiental, SST y hábitos saludables:** residuos biosanitarios/cortopunzantes, bioseguridad, radiación, ergonomía, lavado de manos y pausas activas.
+5. **Ética y derechos fundamentales:** priorización clínica en triaje, cultura justa de reporte, confidencialidad clínica y trabajo decente.
+6. **Mejora continua (PHVA) y valor:** ciclo PHVA, acciones correctivas/preventivas y oportunidades de innovación hospitalaria.
+7. **Documentación relacionada:** protocolos, formatos (RH1, listas de cirugía segura, curvas de frío), matrices y fuentes sugeridas.
+
+#### Documentos y fuentes sugeridas para los próximos subprocesos:
+${docsToCheck}
+
+#### Preguntas sugeridas (haz clic para enviar):`;
+
+        appendMessage({
+          role: "system-guide",
+          sender: "Orientación del Simulador",
+          scopeLabel: activeScope === "all" ? "Todo el hospital" : `Subproceso ${activeScope}`,
+          markdown,
+          suggestedQuestions
+        });
+      }
+
+      // ======================================================================
+      // MARKDOWN RENDERER & MESSAGE DOM CREATION
+      // ======================================================================
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatInline(text) {
+        let out = escapeHtml(text);
+        out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return out;
+      }
+
+      function renderMarkdownToHtml(md) {
+        const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        let html = "";
+        let inUl = false;
+        let inOl = false;
+        let inBlockquote = false;
+        let inTable = false;
+        let tableRows = [];
+
+        function closeListsAndBlocks() {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (inBlockquote) { html += "</blockquote>"; inBlockquote = false; }
+          if (inTable) {
+            html += renderTableHtml(tableRows);
+            inTable = false;
+            tableRows = [];
+          }
+        }
+
+        function renderTableHtml(rows) {
+          if (!rows.length) return "";
+          const parseRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headerCells = parseRow(rows[0]);
+          const startIdx = (rows[1] && /^[\s|:-]+$/.test(rows[1].trim())) ? 2 : 1;
+          let t = "<table><thead><tr>";
+          headerCells.forEach(c => { t += `<th>${formatInline(c)}</th>`; });
+          t += "</tr></thead><tbody>";
+          for (let i = startIdx; i < rows.length; i++) {
+            const cells = parseRow(rows[i]);
+            t += "<tr>";
+            cells.forEach(c => { t += `<td>${formatInline(c)}</td>`; });
+            t += "</tr>";
+          }
+          t += "</tbody></table>";
+          return t;
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (/^\|?.+\|.+\|?$/.test(trimmed) && trimmed.includes("|")) {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (inBlockquote) { html += "</blockquote>"; inBlockquote = false; }
+            inTable = true;
+            tableRows.push(trimmed);
+            continue;
+          } else if (inTable) {
+            html += renderTableHtml(tableRows);
+            inTable = false;
+            tableRows = [];
+          }
+
+          if (!trimmed) {
+            closeListsAndBlocks();
+            continue;
+          }
+
+          if (trimmed.startsWith("#### ")) {
+            closeListsAndBlocks();
+            html += `<h4>${formatInline(trimmed.slice(5))}</h4>`;
+            continue;
+          }
+          if (trimmed.startsWith("### ")) {
+            closeListsAndBlocks();
+            html += `<h3>${formatInline(trimmed.slice(4))}</h3>`;
+            continue;
+          }
+          if (trimmed.startsWith("## ")) {
+            closeListsAndBlocks();
+            html += `<h3>${formatInline(trimmed.slice(3))}</h3>`;
+            continue;
+          }
+
+          if (trimmed.startsWith("> ")) {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (!inBlockquote) { html += "<blockquote>"; inBlockquote = true; }
+            html += `<p>${formatInline(trimmed.slice(2))}</p>`;
+            continue;
+          } else if (inBlockquote) {
+            html += "</blockquote>";
+            inBlockquote = false;
+          }
+
+          const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+          if (ulMatch) {
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (!inUl) { html += "<ul>"; inUl = true; }
+            html += `<li>${formatInline(ulMatch[1])}</li>`;
+            continue;
+          }
+
+          const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+          if (olMatch) {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (!inOl) { html += "<ol>"; inOl = true; }
+            html += `<li>${formatInline(olMatch[1])}</li>`;
+            continue;
+          }
+
+          closeListsAndBlocks();
+          html += `<p>${formatInline(trimmed)}</p>`;
+        }
+
+        closeListsAndBlocks();
+        return html;
+      }
+
+      function appendMessage({ role, sender, scopeLabel, markdown, suggestedQuestions = [], isTyping = false }) {
+        const nowTime = new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${role}`;
+
+        const avatarDiv = document.createElement("div");
+        avatarDiv.className = "avatar";
+        avatarDiv.textContent = role === "user" ? "AP" : role === "system-guide" ? "🧭" : "SA";
+
+        const bubbleDiv = document.createElement("div");
+        bubbleDiv.className = "bubble";
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "msg-meta";
+        metaDiv.innerHTML = `
+          <span class="msg-sender">${escapeHtml(sender)}</span>
+          <span>
+            ${scopeLabel ? `<span class="msg-scope-tag">${escapeHtml(scopeLabel)}</span>` : ""}
+            <span>${nowTime}</span>
+          </span>
+        `;
+        bubbleDiv.appendChild(metaDiv);
+
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "rich-content";
+
+        if (isTyping) {
+          contentDiv.innerHTML = `
+            <div class="typing-indicator" aria-label="El Subdirector Asistencial está redactando su respuesta">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span style="margin-left:6px; font-size:0.8rem; color:var(--text-muted);">Consultando registros hospitalarios...</span>
+            </div>
+          `;
+        } else {
+          contentDiv.innerHTML = renderMarkdownToHtml(markdown);
+        }
+
+        bubbleDiv.appendChild(contentDiv);
+
+        if (Array.isArray(suggestedQuestions) && suggestedQuestions.length > 0) {
+          const qWrap = document.createElement("div");
+          qWrap.style.marginTop = "10px";
+          suggestedQuestions.forEach((qText) => {
+            const qBtn = document.createElement("button");
+            qBtn.type = "button";
+            qBtn.className = "suggested-q-btn";
+            qBtn.textContent = "💬 " + qText;
+            qBtn.addEventListener("click", () => {
+              sendMessage(qText);
+            });
+            qWrap.appendChild(qBtn);
+          });
+          bubbleDiv.appendChild(qWrap);
+        }
+
+        let speakBtnRef = null;
+        if (!isTyping && markdown && (role === "assistant" || role === "system-guide")) {
+          const audioBar = document.createElement("div");
+          audioBar.className = "msg-audio-bar";
+
+          speakBtnRef = document.createElement("button");
+          speakBtnRef.type = "button";
+          speakBtnRef.className = "btn-speak";
+          speakBtnRef.textContent = "🔊 Escuchar respuesta";
+          speakBtnRef.title = "Reproducir respuesta en voz alta";
+          speakBtnRef.addEventListener("click", () => {
+            speakMarkdownText(markdown, speakBtnRef);
+          });
+
+          audioBar.appendChild(speakBtnRef);
+          bubbleDiv.appendChild(audioBar);
+        }
+
+        msgDiv.appendChild(avatarDiv);
+        msgDiv.appendChild(bubbleDiv);
+        messagesContainer.appendChild(msgDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        if (!isTyping && markdown) {
+          transcriptLog.push({
+            sender,
+            role,
+            scopeLabel: scopeLabel || "",
+            time: nowTime,
+            markdown
+          });
+        }
+
+        return { msgDiv, contentDiv, bubbleDiv, speakBtnRef };
+      }
+
+      // ======================================================================
+      // GEMINI API CLIENT WITH EXPONENTIAL BACKOFF
+      // ======================================================================
+      async function callGeminiWithBackoff(payload, maxRetries = 3) {
+        const apiKey = getApiKey();
+        if (!apiKey) {
+          throw new Error("MISSING_API_KEY");
+        }
+        const model = (modelSelect.value || "gemini-3.5-flash-lite").replace(/^models\//, "");
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        let delayMs = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              const errBody = await response.text().catch(() => "");
+              let parsedMsg = errBody || response.statusText;
+              try {
+                const errJson = JSON.parse(errBody);
+                if (errJson?.error?.message) parsedMsg = errJson.error.message;
+              } catch (_) {}
+              const retriable = response.status === 429 || response.status >= 500;
+              if (retriable && attempt < maxRetries) {
+                await new Promise((res) => setTimeout(res, delayMs));
+                delayMs *= 2;
+                continue;
+              }
+              throw new Error(`HTTP_${response.status} (${model}): ${parsedMsg}`);
+            }
+
+            const data = await response.json();
+            const candidate = data?.candidates?.[0];
+            const text = candidate?.content?.parts
+              ?.map((p) => p.text || "")
+              .join("")
+              .trim();
+
+            if (!text) {
+              throw new Error("EMPTY_RESPONSE");
+            }
+            return text;
+          } catch (err) {
+            if (err.message === "MISSING_API_KEY") throw err;
+            if (attempt < maxRetries && !String(err.message).startsWith("HTTP_400") && !String(err.message).startsWith("HTTP_401") && !String(err.message).startsWith("HTTP_403") && !String(err.message).startsWith("HTTP_404")) {
+              await new Promise((res) => setTimeout(res, delayMs));
+              delayMs *= 2;
+              continue;
+            }
+            throw err;
+          }
+        }
+      }
+
+      async function testApiConnection() {
+        const key = getApiKey();
+        if (!key) {
+          setStatus("disconnected", "Sin API Key");
+          switchMainTab("chatbot");
+          appendMessage({
+            role: "system-guide",
+            sender: "Sistema de Configuración",
+            scopeLabel: "Conexión",
+            markdown: "Por favor ingresa tu **Gemini API Key** en el campo de la barra superior antes de probar la conexión."
+          });
+          return;
+        }
+
+        setStatus("ready", "Probando...");
+        testKeyBtn.disabled = true;
+
+        try {
+          const reply = await callGeminiWithBackoff({
+            contents: [{ role: "user", parts: [{ text: "Responde únicamente con: CONEXION_OK" }] }],
+            generationConfig: { temperature: 0 }
+          });
+          setStatus("connected", "Conectado");
+          switchMainTab("chatbot");
+          appendMessage({
+            role: "system-guide",
+            sender: "Sistema de Configuración",
+            scopeLabel: modelSelect.value,
+            markdown: `Conexión verificada con **${modelSelect.value}** (${reply.slice(0, 40)}). Ya puedes entrevistar al **Subdirector Asistencial y de Calidad del Hospital**.`
+          });
+        } catch (err) {
+          setStatus("error", "Error de API");
+          switchMainTab("chatbot");
+          appendMessage({
+            role: "system-guide",
+            sender: "Sistema de Configuración",
+            scopeLabel: "Error",
+            markdown: `No se pudo validar la clave de Gemini. Revisa que sea válida y tenga cuota activa.\n\nDetalle técnico: \`${escapeHtml(err.message)}\``
+          });
+        } finally {
+          testKeyBtn.disabled = false;
+        }
+      }
+
+      async function sendMessage(rawText) {
+        const text = (rawText !== undefined ? rawText : chatInput.value || "").trim();
+        if (!text || isGenerating) return;
+
+        switchMainTab("chatbot");
+
+        if (rawText === undefined) {
+          chatInput.value = "";
+          chatInput.style.height = "auto";
+        }
+
+        const currentScopeLabel =
+          activeScope === "all"
+            ? "Todo el hospital (1–6)"
+            : `Subproceso ${activeScope}`;
+
+        appendMessage({
+          role: "user",
+          sender: "Aprendiz (Ficha 3628024)",
+          scopeLabel: currentScopeLabel,
+          markdown: text
+        });
+
+        detectSubprocesosInText(text);
+
+        if (isQueryVagueOrLost(text)) {
+          buildScaffoldingGuide();
+          return;
+        }
+
+        if (!getApiKey()) {
+          setStatus("disconnected", "Sin API Key");
+          apiNoticeBanner.classList.remove("hidden");
+          buildScaffoldingGuide();
+          return;
+        }
+
+        isGenerating = true;
+        sendBtn.disabled = true;
+        setStatus("ready", "Consultando...");
+
+        const typingRef = appendMessage({
+          role: "assistant",
+          sender: COMPANY_PROFILE.roleTitle,
+          scopeLabel: currentScopeLabel,
+          markdown: "",
+          isTyping: true
+        });
+
+        try {
+          conversationHistory.push({ role: "user", text });
+
+          const recentTurns = conversationHistory.slice(-12).map((turn) => ({
+            role: turn.role,
+            parts: [{ text: turn.text }]
+          }));
+
+          const payload = {
+            systemInstruction: {
+              parts: [{ text: buildSystemInstruction(activeScope) }]
+            },
+            contents: recentTurns,
+            generationConfig: {
+              temperature: 0.35,
+              topP: 0.9
+            }
+          };
+
+          const answerText = await callGeminiWithBackoff(payload);
+          setStatus("connected", "Conectado");
+
+          conversationHistory.push({ role: "model", text: answerText });
+          typingRef.contentDiv.innerHTML = renderMarkdownToHtml(answerText);
+
+          const audioBar = document.createElement("div");
+          audioBar.className = "msg-audio-bar";
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "btn-speak";
+          speakBtn.textContent = "🔊 Escuchar respuesta";
+          speakBtn.title = "Reproducir respuesta en voz alta";
+          speakBtn.addEventListener("click", () => {
+            speakMarkdownText(answerText, speakBtn);
+          });
+          audioBar.appendChild(speakBtn);
+          typingRef.bubbleDiv.appendChild(audioBar);
+
+          if (autoTtsEnabled) {
+            speakMarkdownText(answerText, speakBtn);
+          }
+
+          detectSubprocesosInText(answerText);
+
+          const nowTime = new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+          transcriptLog.push({
+            sender: COMPANY_PROFILE.roleTitle,
+            role: "assistant",
+            scopeLabel: currentScopeLabel,
+            time: nowTime,
+            markdown: answerText
+          });
+        } catch (err) {
+          setStatus("error", "Error de API");
+          const errorMd = `### No fue posible obtener respuesta del simulador
+
+Verifica tu **Gemini API Key** en la barra superior o intenta nuevamente en unos segundos.
+
+- **Detalle:** \`${escapeHtml(err.message)}\``;
+          typingRef.contentDiv.innerHTML = renderMarkdownToHtml(errorMd);
+        } finally {
+          isGenerating = false;
+          sendBtn.disabled = false;
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+      }
+
+      // ======================================================================
+      // EXPORT TRANSCRIPT (.MD) & RESET SESSION
+      // ======================================================================
+      function exportTranscriptMarkdown() {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const lines = [
+          `# Transcripción de Entrevista Diagnóstica — ${COMPANY_PROFILE.name}`,
+          `- **Cargo entrevistado:** ${COMPANY_PROFILE.roleTitle}`,
+          `- **Territorio:** ${COMPANY_PROFILE.territory}`,
+          `- **Contexto formativo:** ${COMPANY_PROFILE.project}`,
+          `- **Fecha de exportación:** ${dateStr}`,
+          `- **Subprocesos explorados:** ${Array.from(exploredSet).sort().join(", ") || "Ninguno aún"} (${exploredSet.size}/6)`,
+          "",
+          "---",
+          ""
+        ];
+
+        transcriptLog.forEach((entry) => {
+          const metaPart = entry.scopeLabel ? ` · *${entry.scopeLabel}*` : "";
+          lines.push(`## ${entry.sender} (${entry.time})${metaPart}`);
+          lines.push("");
+          lines.push(entry.markdown);
+          lines.push("");
+          lines.push("---");
+          lines.push("");
+        });
+
+        const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `entrevista_hospital_s2_f3628024_${dateStr}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function resetSession() {
+        stopSpeechPlayback();
+        conversationHistory = [];
+        transcriptLog = [];
+        exploredSet.clear();
+        messagesContainer.innerHTML = "";
+        setScope("all");
+        renderSidebar();
+        appendMessage({
+          role: "assistant",
+          sender: COMPANY_PROFILE.roleTitle,
+          scopeLabel: "Bienvenida",
+          markdown: getWelcomeMarkdown()
+        });
+      }
+
+      // ======================================================================
+      // EVENT LISTENERS
+      // ======================================================================
+      tabBtnPresentacion.addEventListener("click", () => switchMainTab("presentacion"));
+      tabBtnChatbot.addEventListener("click", () => switchMainTab("chatbot"));
+      goToChatBtn.addEventListener("click", () => switchMainTab("chatbot"));
+
+      apiKeyInput.addEventListener("input", syncApiKeyState);
+      autoTtsBtn.addEventListener("click", toggleAutoTts);
+      micBtn.addEventListener("click", toggleVoiceRecording);
+
+      toggleKeyBtn.addEventListener("click", () => {
+        const isPass = apiKeyInput.type === "password";
+        apiKeyInput.type = isPass ? "text" : "password";
+        toggleKeyBtn.textContent = isPass ? "🙈" : "👁️";
+      });
+
+      testKeyBtn.addEventListener("click", testApiConnection);
+
+      clearKeyBtn.addEventListener("click", () => {
+        apiKeyInput.value = "";
+        syncApiKeyState();
+      });
+
+      modelSelect.addEventListener("change", () => {
+        localStorage.setItem(STORAGE_KEYS.MODEL, modelSelect.value);
+      });
+
+      exportMdBtn.addEventListener("click", exportTranscriptMarkdown);
+      resetChatBtn.addEventListener("click", resetSession);
+      themeToggleBtn.addEventListener("click", toggleTheme);
+
+      mobileDrawerBtn.addEventListener("click", () => {
+        switchMainTab("chatbot");
+        const open = sidebarPanel.classList.toggle("mobile-open");
+        mobileDrawerBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          setScope(pill.dataset.scope);
+        });
+      });
+
+      quickChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          sendMessage(chip.dataset.quick);
+        });
+      });
+
+      imLostBtn.addEventListener("click", buildScaffoldingGuide);
+
+      sendBtn.addEventListener("click", () => sendMessage());
+
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      chatInput.addEventListener("input", () => {
+        chatInput.style.height = "auto";
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 150) + "px";
+      });
+
+      // Boot application
+      initTheme();
+      updateAutoTtsButton();
+      loadSavedSettings();
+      renderSidebar();
+      appendMessage({
+        role: "assistant",
+        sender: COMPANY_PROFILE.roleTitle,
+        scopeLabel: "Bienvenida",
+        markdown: getWelcomeMarkdown()
+      });
+    })();
+  </script>
+</body>
+</html>
