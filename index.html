@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simuladores de sistema integrado de gestión — Portal (Ficha 3628024)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --bg-accent-soft: #ccfbf1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-secondary: #0284c7;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 30px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #334155;
+      --bg-accent-soft: rgba(45, 212, 191, 0.15);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-inverse: #ffffff;
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --accent-secondary: #38bdf8;
+      --border-color: #1f2937;
+      --border-strong: #374151;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 14px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.55;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .portal-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+    }
+
+    .topbar-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .theme-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    /* Greeting & Hero Banner */
+    .hero-banner {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+    }
+
+    .greeting-line {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .hero-description {
+      max-width: 78ch;
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+    }
+
+    /* Section heading */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-header span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Compact Cards Grid */
+    .simulators-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .sim-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .sim-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent);
+    }
+
+    .sim-card:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sim-thumb-wrap {
+      width: 100%;
+      height: 132px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sim-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .sim-card:hover .sim-thumb-wrap img {
+      transform: scale(1.04);
+    }
+
+    .thumb-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .thumb-fallback.show {
+      display: flex;
+    }
+
+    .sim-card-body {
+      padding: 14px 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 auto;
+    }
+
+    .sim-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sim-code {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background-color: var(--bg-accent-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .sim-file {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .sim-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .sim-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      flex: 1 1 auto;
+    }
+
+    .sim-cta {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sim-card:hover .sim-cta {
+      color: var(--accent-hover);
+    }
+
+    .portal-footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .portal-shell {
+        padding: 14px 14px 32px;
+      }
+      .hero-banner {
+        padding: 20px 18px;
+      }
+      .simulators-grid {
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+        gap: 12px;
+      }
+      .sim-thumb-wrap {
+        height: 108px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="topbar">
+      <div class="topbar-meta">
+        <span class="badge-chip">SENA · Proyecto 3240823 · Ficha 3628024</span>
+        <span class="topbar-sub">Portal de acceso directo · Fase de Análisis (Diagnóstico SIG)</span>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="Cambiar tema claro u oscuro">
+        <span id="themeIcon">🌓</span>
+        <span id="themeLabel">Tema</span>
+      </button>
+    </header>
+
+    <section class="hero-banner" aria-labelledby="mainPortalTitle">
+      <p class="greeting-line">
+        <span>👋</span>
+        <span>¡Hola! Qué gusto saludarte. Te damos la bienvenida a este espacio de práctica y diagnóstico organizacional.</span>
+      </p>
+      <h1 id="mainPortalTitle" class="hero-title">Simuladores de sistema integrado de gestión</h1>
+      <p class="hero-description">
+        Selecciona cualquiera de los cinco entornos empresariales para abrir su simulador correspondiente (<strong>s1.html</strong> a <strong>s5.html</strong>) y levantar información sobre subprocesos, variables, normativa SIG, seguridad y salud en el trabajo, sostenibilidad, ética y mejora continua.
+      </p>
+    </section>
+
+    <section aria-labelledby="gridHeading">
+      <div class="section-header">
+        <h2 id="gridHeading">Empresas disponibles</h2>
+        <span>5 simuladores · Haz clic en una tarjeta para abrir</span>
+      </div>
+
+      <div class="simulators-grid" id="simulatorsGrid"></div>
+    </section>
+
+    <footer class="portal-footer">
+      Portal de navegación estático para <code>s1.html</code> – <code>s5.html</code> · Norte del Valle del Cauca
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const THEME_KEY = "sig_acueducto_theme_v1";
+
+      const SIMULATORS = [
+        {
+          code: "Simulador 1",
+          file: "s1.html",
+          img: "img/img1.jpeg",
+          title: "Acueducto y Saneamiento",
+          desc: "Captación, potabilización, distribución, alcantarillado, PTAR y atención al usuario."
+        },
+        {
+          code: "Simulador 2",
+          file: "s2.html",
+          img: "img/img2.jpeg",
+          title: "Centro de Salud / IPS",
+          desc: "Admisión y triage, consulta/urgencias, laboratorio/imágenes, farmacia, esterilización y SST."
+        },
+        {
+          code: "Simulador 3",
+          file: "s3.html",
+          img: "img/img3.jpeg",
+          title: "Supermercado y Comercio",
+          desc: "Compras/recibo, almacenamiento/inventario, frescos/perecederos, cajas, aseo y atención."
+        },
+        {
+          code: "Simulador 4",
+          file: "s4.html",
+          img: "img/img4.jpeg",
+          title: "Ladrillera",
+          desc: "Cantera y extracción, molienda/pasta, conformado/extrusión, secado, hornos y despacho."
+        },
+        {
+          code: "Simulador 5",
+          file: "s5.html",
+          img: "img/img5.jpeg",
+          title: "Gimnasio",
+          desc: "Afiliación/valoración, sala y clases grupales, mantenimiento, zonas húmedas, recepción y SST."
+        }
+      ];
+
+      const gridEl = document.getElementById("simulatorsGrid");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          themeIcon.textContent = "☀️";
+          themeLabel.textContent = "Claro";
+        } else {
+          themeIcon.textContent = "🌙";
+          themeLabel.textContent = "Oscuro";
+        }
+      }
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+      themeToggleBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") || "light";
+        const next = current === "light" ? "dark" : "light";
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      });
+
+      SIMULATORS.forEach((sim) => {
+        const card = document.createElement("a");
+        card.className = "sim-card";
+        card.href = sim.file;
+        card.setAttribute("aria-label", `${sim.code}: ${sim.title} (${sim.file})`);
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "sim-thumb-wrap";
+
+        const img = document.createElement("img");
+        img.src = sim.img;
+        img.alt = `Imagen de ${sim.title}`;
+        img.loading = "lazy";
+
+        const fallback = document.createElement("div");
+        fallback.className = "thumb-fallback";
+        fallback.innerHTML = `<strong>${sim.code}</strong><span>${sim.img}</span>`;
+
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+          fallback.classList.add("show");
+        });
+
+        thumbWrap.appendChild(img);
+        thumbWrap.appendChild(fallback);
+
+        const body = document.createElement("div");
+        body.className = "sim-card-body";
+        body.innerHTML = `
+          <div class="sim-card-top">
+            <span class="sim-code">${sim.code}</span>
+            <span class="sim-file">${sim.file}</span>
+          </div>
+          <div class="sim-title">${sim.title}</div>
+          <p class="sim-desc">${sim.desc}</p>
+          <span class="sim-cta">Abrir simulador →</span>
+        `;
+
+        card.appendChild(thumbWrap);
+        card.appendChild(body);
+        gridEl.appendChild(card);
+      });
+    })();
+  </script>
+</body>
+</html>
