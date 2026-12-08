@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Empresarial S5 — Gimnasio VitalFit Norte del Valle S.A.S. (Ficha 3628024)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (LIGHT / DARK)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --bg-accent-soft: #ccfbf1;
+      --bg-user-msg: #0f766e;
+      --bg-bot-msg: #f8fafc;
+      --bg-callout: #f0fdfa;
+      --border-callout: #0f766e;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-secondary: #0284c7;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #334155;
+      --bg-accent-soft: rgba(45, 212, 191, 0.16);
+      --bg-user-msg: #115e59;
+      --bg-bot-msg: #1e293b;
+      --bg-callout: rgba(45, 212, 191, 0.12);
+      --border-callout: #2dd4bf;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-inverse: #ffffff;
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --accent-secondary: #38bdf8;
+      --border-color: #1f2937;
+      --border-strong: #374151;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.18);
+      --success-text: #6ee7b7;
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.18);
+      --warning-text: #fcd34d;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --danger-text: #fca5a5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    /* ==========================================================================
+       APP SHELL & TOP CONFIGURATION BAR
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-titles h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-titles p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .config-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+    }
+
+    .api-input-group {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+      gap: 4px;
+      min-width: 220px;
+      max-width: 340px;
+      flex: 1 1 240px;
+    }
+
+    .api-input-group input {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      padding: 6px 6px;
+      width: 100%;
+      outline: none;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    select.model-select {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-help {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border-color: rgba(15, 118, 110, 0.28);
+    }
+
+    .btn-help:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-disconnected {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-strong);
+    }
+    .status-disconnected .status-dot {
+      background-color: var(--text-muted);
+    }
+
+    .status-ready {
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    .status-ready .status-dot {
+      background-color: var(--warning);
+    }
+
+    .status-connected {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .status-connected .status-dot {
+      background-color: var(--success);
+    }
+
+    .status-error {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .status-error .status-dot {
+      background-color: var(--danger);
+    }
+
+    /* ==========================================================================
+       MAIN TABS BAR
+       ========================================================================== */
+    .main-tabs-bar {
+      padding: 12px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs-tablist {
+      display: inline-flex;
+      gap: 8px;
+      background-color: var(--bg-surface);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .main-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .main-tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .main-tab-btn.active {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+      flex: 1 1 auto;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       TAB 1: COMPANY PRESENTATION & FULL-WIDTH IMAGE
+       ========================================================================== */
+    .presentation-container {
+      padding: 16px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .company-hero-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .company-hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .company-hero-subtitle {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .company-image-frame {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .company-image-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 76vh;
+      object-fit: contain;
+      background-color: var(--bg-subtle);
+    }
+
+    .image-fallback-box {
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       MAIN SPLIT WORKSPACE (SIDEBAR + CHAT) — TAB 2
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      padding: 16px 18px 20px;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .sidebar {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      align-self: start;
+      max-height: calc(100vh - 165px);
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-header h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .progress-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+    }
+
+    .sidebar-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .subproceso-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subproceso-card {
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .subproceso-card:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-accent-soft);
+    }
+
+    .subproceso-card.active {
+      border-color: var(--accent);
+      background-color: var(--bg-accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .subproceso-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .subproceso-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .explored-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .unexplored-badge {
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-hover);
+      color: var(--text-muted);
+    }
+
+    .subproceso-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .subproceso-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-footer h3 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .dims-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .dim-chip {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       CHAT PANEL
+       ========================================================================== */
+    .chat-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      min-height: calc(100vh - 165px);
+      overflow: hidden;
+    }
+
+    .chat-toolbar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .quick-prompts-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: left;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+    }
+
+    .mobile-drawer-toggle {
+      display: none;
+    }
+
+    .notice-banner {
+      margin: 12px 16px 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .notice-banner.hidden {
+      display: none;
+    }
+
+    .messages-container {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 920px;
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message.assistant,
+    .message.system-guide {
+      align-self: flex-start;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .message.assistant .avatar {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: var(--text-inverse);
+    }
+
+    .message.user .avatar {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .message.system-guide .avatar {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-callout);
+    }
+
+    .bubble {
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      box-shadow: var(--shadow-sm);
+      max-width: 100%;
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+
+    .message.user .bubble {
+      background-color: var(--bg-user-msg);
+      color: var(--text-inverse);
+      border-top-right-radius: 4px;
+    }
+
+    .message.assistant .bubble {
+      background-color: var(--bg-bot-msg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-top-left-radius: 4px;
+    }
+
+    .message.system-guide .bubble {
+      background-color: var(--bg-callout);
+      color: var(--text-primary);
+      border: 1px solid var(--border-callout);
+      border-left-width: 4px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      opacity: 0.85;
+    }
+
+    .msg-sender {
+      font-weight: 700;
+    }
+
+    .msg-scope-tag {
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(15, 118, 110, 0.14);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .message.user .msg-scope-tag {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: var(--text-inverse);
+    }
+
+    .rich-content p {
+      margin-bottom: 8px;
+    }
+    .rich-content p:last-child {
+      margin-bottom: 0;
+    }
+    .rich-content h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      color: var(--accent);
+    }
+    .rich-content h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+    .rich-content h3:first-child,
+    .rich-content h4:first-child {
+      margin-top: 0;
+    }
+    .rich-content ul,
+    .rich-content ol {
+      margin: 6px 0 10px 20px;
+    }
+    .rich-content li {
+      margin-bottom: 4px;
+    }
+    .rich-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background-color: rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .rich-content code {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .message.user .rich-content code {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    .rich-content blockquote {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--accent);
+      background-color: rgba(15, 118, 110, 0.07);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.86rem;
+    }
+    .rich-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.82rem;
+    }
+    .rich-content th,
+    .rich-content td {
+      border: 1px solid var(--border-strong);
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .rich-content th {
+      background-color: var(--bg-hover);
+      font-weight: 700;
+    }
+
+    .suggested-q-btn {
+      display: inline-block;
+      margin: 4px 6px 2px 0;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-callout);
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition);
+    }
+    .suggested-q-btn:hover {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-mic {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      min-width: 44px;
+      height: 46px;
+      padding: 0 12px;
+      font-size: 1rem;
+    }
+
+    .btn-mic:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--bg-accent-soft);
+    }
+
+    .btn-mic.recording {
+      background-color: var(--danger);
+      color: var(--text-inverse);
+      border-color: var(--danger);
+      animation: micPulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .voice-status-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .voice-status-bar.visible {
+      display: flex;
+    }
+
+    .voice-status-bar.info-mode {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border-color: rgba(15, 118, 110, 0.28);
+    }
+
+    .recording-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--danger);
+      display: inline-block;
+      margin-right: 6px;
+      animation: blinkDot 1s infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .tts-toggle-btn.active {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .msg-audio-bar {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-speak {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-speak:hover {
+      background-color: var(--bg-accent-soft);
+      border-color: var(--accent);
+    }
+
+    .btn-speak.speaking {
+      background-color: var(--accent);
+      color: var(--text-inverse);
+      border-color: var(--accent);
+    }
+
+    .composer {
+      border-top: 1px solid var(--border-color);
+      padding: 12px 16px;
+      background-color: var(--bg-surface);
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea.chat-input {
+      flex: 1 1 auto;
+      resize: none;
+      min-height: 46px;
+      max-height: 150px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    textarea.chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .composer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .composer-hint {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+
+      .mobile-drawer-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        display: none;
+        max-height: none;
+      }
+
+      .sidebar.mobile-open {
+        display: flex;
+      }
+
+      .chat-panel {
+        min-height: calc(100vh - 200px);
+      }
+
+      .company-hero-title {
+        font-size: 1.25rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+      .main-tabs-bar {
+        padding: 10px 12px 0;
+      }
+      .presentation-container {
+        padding: 12px;
+      }
+      .api-input-group {
+        min-width: 100%;
+        max-width: 100%;
+      }
+      .messages-container {
+        padding: 14px 12px;
+      }
+      .bubble {
+        padding: 11px 13px;
+        font-size: 0.87rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- ======================================================================
+         1. TOP CONFIGURATION BAR
+         ====================================================================== -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand-block">
+          <div class="brand-badge" aria-hidden="true">S5</div>
+          <div class="brand-titles">
+            <h1>Gimnasio VitalFit Norte del Valle S.A.S. — Simulador Empresarial</h1>
+            <p>SENA Proyecto 3240823 · Ficha 3628024 · Fase de Análisis (Informe Diagnóstico SIG)</p>
+          </div>
+        </div>
+
+        <div class="config-controls">
+          <div class="api-input-group" title="Ingresa tu clave de API de Gemini (se guarda localmente en este navegador)">
+            <input
+              type="password"
+              id="apiKeyInput"
+              placeholder="Gemini API Key (AIza...)"
+              autocomplete="off"
+              aria-label="Gemini API Key"
+            />
+            <button type="button" class="icon-btn" id="toggleKeyBtn" title="Mostrar / ocultar API Key" aria-label="Mostrar u ocultar API Key">
+              👁️
+            </button>
+            <button type="button" class="icon-btn" id="testKeyBtn" title="Probar conexión con Gemini" aria-label="Probar conexión con Gemini">
+              🔌
+            </button>
+            <button type="button" class="icon-btn" id="clearKeyBtn" title="Borrar API Key guardada" aria-label="Borrar API Key">
+              🗑️
+            </button>
+          </div>
+
+          <select id="modelSelect" class="model-select" aria-label="Seleccionar modelo de Gemini">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          </select>
+
+          <span id="statusBadge" class="status-pill status-disconnected" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="statusText">Sin API Key</span>
+          </span>
+
+          <button type="button" class="btn btn-ghost tts-toggle-btn" id="autoTtsBtn" aria-pressed="false" title="Activar o desactivar la lectura automática en voz alta de cada respuesta">
+            🔈 Auto-lectura: OFF
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="exportMdBtn" title="Exportar transcripción de entrevista en formato Markdown (.md)">
+            ⬇️ Exportar .md
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="resetChatBtn" title="Reiniciar conversación y progreso de exploración">
+            🔄 Reiniciar
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="themeToggleBtn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+            🌓
+          </button>
+
+          <button type="button" class="btn btn-secondary mobile-drawer-toggle" id="mobileDrawerBtn" aria-expanded="false">
+            📋 Subprocesos (6)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN NAVIGATION TABS (1: PRESENTACIÓN EMPRESA | 2: CHATBOT SIMULADOR)
+         ====================================================================== -->
+    <div class="main-tabs-bar">
+      <div class="tabs-tablist" role="tablist" aria-label="Secciones del simulador de gimnasio">
+        <button
+          type="button"
+          id="tabBtnPresentacion"
+          class="main-tab-btn active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tabPanelPresentacion"
+          data-tab="presentacion"
+        >
+          🏋️ Presentación de la empresa
+        </button>
+        <button
+          type="button"
+          id="tabBtnChatbot"
+          class="main-tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tabPanelChatbot"
+          data-tab="chatbot"
+        >
+          💬 Simulador / Chatbot
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         TAB 1 PANEL: PRESENTACIÓN DE LA EMPRESA + IMAGEN A TODO EL ANCHO
+         ====================================================================== -->
+    <section
+      id="tabPanelPresentacion"
+      class="tab-panel active"
+      role="tabpanel"
+      aria-labelledby="tabBtnPresentacion"
+    >
+      <div class="presentation-container">
+        <div class="company-hero-card">
+          <div>
+            <h2 class="company-hero-title">Gimnasio VitalFit Norte del Valle S.A.S.</h2>
+            <p class="company-hero-subtitle">
+              Acondicionamiento físico, musculación y clases grupales, mantenimiento de equipos, higienización/zonas húmedas, recepción/PQRS y SST/emergencias · Norte del Valle del Cauca · 6 Subprocesos · Proyecto 3240823 · Ficha 3628024
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="goToChatBtn">
+            Ir al Simulador / Chatbot →
+          </button>
+        </div>
+
+        <div class="company-image-frame">
+          <img
+            id="companyOverviewImg"
+            src="img/img5.jpeg"
+            alt="Presentación general del Gimnasio VitalFit Norte del Valle S.A.S. y sus seis subprocesos"
+          />
+          <div id="companyImageFallback" class="image-fallback-box" style="display:none;">
+            <p><strong>No se pudo cargar la imagen <code>img/img5.jpeg</code>.</strong></p>
+            <p style="font-size:0.85rem; margin-top:6px;">
+              Verifica que exista la carpeta <code>img</code> en la raíz del proyecto con el archivo <code>img5.jpeg</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2 PANEL: SIMULADOR / CHATBOT (SIDEBAR + CHAT)
+         ====================================================================== -->
+    <section
+      id="tabPanelChatbot"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tabBtnChatbot"
+    >
+      <main class="workspace">
+        <!-- Left Sidebar: 6 Subprocesos + Explored Tracker + Diagnostic Dimensions -->
+        <aside class="sidebar" id="sidebarPanel" aria-label="Mapa de los 6 subprocesos del gimnasio">
+          <div class="sidebar-header">
+            <h2>6 Subprocesos del Gimnasio</h2>
+            <span class="progress-tag" id="exploredCounter">0 / 6 explorados</span>
+          </div>
+          <p class="sidebar-desc">
+            Haz clic en un subproceso para filtrarlo o lanzar una entrevista inicial sobre sus datos sintéticos.
+          </p>
+
+          <div class="subproceso-list" id="subprocesoList"></div>
+
+          <div class="sidebar-footer">
+            <h3>Dimensiones del Diagnóstico SIG</h3>
+            <div class="dims-wrap">
+              <span class="dim-chip">Flujo y roles</span>
+              <span class="dim-chip">Variables y física</span>
+              <span class="dim-chip">Normativa y brechas</span>
+              <span class="dim-chip">Ambiental, SST y salud</span>
+              <span class="dim-chip">Ética y derechos</span>
+              <span class="dim-chip">Mejora PHVA y valor</span>
+              <span class="dim-chip">Documentación</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Panel: Chat & Guided Scaffolding -->
+        <div class="chat-panel" aria-label="Entrevista con el Gerente Operativo y de Calidad del Gimnasio">
+          <div class="chat-toolbar">
+            <div class="filter-row" role="group" aria-label="Filtrar enfoque por subproceso">
+              <span class="filter-label">Enfoque:</span>
+              <button type="button" class="filter-pill active" data-scope="all">Todo el gimnasio (1–6)</button>
+              <button type="button" class="filter-pill" data-scope="1">1. Afiliación y valoración</button>
+              <button type="button" class="filter-pill" data-scope="2">2. Sala y clases grupales</button>
+              <button type="button" class="filter-pill" data-scope="3">3. Mantenimiento de equipos</button>
+              <button type="button" class="filter-pill" data-scope="4">4. Limpieza y zonas húmedas</button>
+              <button type="button" class="filter-pill" data-scope="5">5. Recepción, pagos y PQRS</button>
+              <button type="button" class="filter-pill" data-scope="6">6. SST, emergencias y sost.</button>
+            </div>
+
+            <div class="quick-prompts-row">
+              <button type="button" class="btn btn-help" id="imLostBtn" title="Recibir orientación sobre qué preguntar y qué documentos consultar">
+                🧭 Estoy perdido / Guíame
+              </button>
+              <button type="button" class="quick-chip" data-quick="¿Cuáles son los datos cuantitativos (640 afiliados, aforo/picos de sala, 46 máquinas y 6.800 kWh/mes, 360 m³ de agua y zonas húmedas, 210 ingresos/día y 42 PQRS/mes, 24 colaboradores y SST/emergencias) y principios físicos clave en los subprocesos del gimnasio?">
+                📐 Datos cuantitativos y física
+              </button>
+              <button type="button" class="quick-chip" data-quick="¿Qué brechas normativas (normatividad de gimnasios, Ley 1581, Ley 1480, RETIE, Decreto 1072, Resolución 0312, ISO 9001/14001/45001), riesgos SST/hábitos saludables y dilemas éticos o laborales se presentan?">
+                ⚖️ Brechas SIG, SST y ética
+              </button>
+              <button type="button" class="quick-chip" data-quick="¿Qué procedimientos, formatos, registros (fichas de valoración, novedades de sala, hojas de vida de máquinas, planillas de aseo, PQRS, IPEVR/plan de emergencias) y normas sugeridas debo consultar para cerrar brechas con PHVA?">
+                📁 Documentación y PHVA
+              </button>
+            </div>
+          </div>
+
+          <div id="apiNoticeBanner" class="notice-banner">
+            <span>
+              <strong>Modo entrevista guiada listo:</strong> Ingresa tu <strong>Gemini API Key</strong> en la barra superior para consultar al Gerente Operativo y de Calidad del Gimnasio con IA. Mientras tanto, puedes explorar los 6 subprocesos, usar <em>“Estoy perdido / Guíame”</em> y preparar tus preguntas.
+            </span>
+          </div>
+
+          <div class="messages-container" id="messagesContainer" aria-live="polite"></div>
+
+          <div class="composer">
+            <div id="voiceStatusBar" class="voice-status-bar" aria-live="polite">
+              <span id="voiceStatusText"><span class="recording-dot"></span>Escuchando pregunta...</span>
+              <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; cursor:pointer;">
+                <input type="checkbox" id="autoSendVoiceChk" checked />
+                Enviar automáticamente al terminar
+              </label>
+            </div>
+            <div class="composer-row">
+              <button
+                type="button"
+                class="btn btn-mic"
+                id="micBtn"
+                title="Dictar pregunta con micrófono (Español)"
+                aria-label="Dictar pregunta con micrófono"
+                aria-pressed="false"
+              >
+                🎙️
+              </button>
+              <textarea
+                id="chatInput"
+                class="chat-input"
+                rows="2"
+                placeholder="Escribe o usa el micrófono 🎙️ para preguntar sobre afiliación/valoración, sala/clases, mantenimiento de máquinas, zonas húmedas, recepción/PQRS o SST/emergencias..."
+                aria-label="Escribe tu pregunta al experto del gimnasio"
+              ></textarea>
+              <div class="composer-actions">
+                <button type="button" class="btn btn-primary" id="sendBtn" style="height:46px;">
+                  ➤ Enviar
+                </button>
+              </div>
+            </div>
+            <div class="composer-hint">
+              <span><strong>🎙️ Voz</strong> o <strong>Enter</strong> para enviar · <strong>Shift + Enter</strong> para salto de línea</span>
+              <span id="activeScopeLabel">Alcance activo: Todo el gimnasio (Subprocesos 1 al 6)</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       2. SIX RAG KNOWLEDGE BLOCKS (RAG 01 THROUGH RAG 06) — GIMNASIO (rags_emp5_2.txt)
+       ======================================================================== -->
+  <script>
+    const COMPANY_PROFILE = {
+      name: "Gimnasio VitalFit Norte del Valle S.A.S. (Simulado)",
+      roleTitle: "Gerente Operativo y de Calidad del Gimnasio",
+      territory: "Norte del Valle del Cauca, Colombia",
+      project: "Proyecto 3240823 · Ficha 3628024 (SENA — Fase de Análisis / Informe Diagnóstico del SIG)"
+    };
+
+    const RAG_SUBPROCESOS = [
+      {
+        id: 1,
+        ragId: "RAG 01",
+        shortName: "Afiliación y valoración",
+        title: "1. Afiliación, valoración física inicial y planeación de entrenamiento",
+        classification: "Proceso misional de ingreso e interfaz técnico–comercial",
+        content: `RAG 01 — Subproceso 1: Afiliación, valoración física inicial y planeación de entrenamiento
+Identificación y rol del subproceso:
+1. Afiliación, valoración física inicial y planeación de entrenamiento. Clasificado como proceso misional de ingreso e interfaz técnico–comercial, clave para conocer el estado de salud y condición física de los usuarios en el Norte del Valle del Cauca y diseñar rutas de ejercicio seguras y acordes con su perfil.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Solicitudes de afiliación/plan, cuestionario de tamizaje inicial de salud/actividad física (PAR-Q o ficha de ingreso), objetivos del usuario y disponibilidad horaria.
+- Actividades: Registro de afiliación y condiciones del plan, revisión de antecedentes y tamizaje de riesgo, valoración antropométrica y de capacidad física básica (movilidad, fuerza, resistencia), y formulación de rutina o plan inicial de entrenamiento (jornada continua de 05:30 a 21:00 de lunes a sábado y 07:00 a 13:00 domingos/festivos).
+- Responsables: Asesor de afiliaciones y entrenador/profesional de acondicionamiento físico.
+- Salidas: Usuario afiliado con ficha de valoración inicial, plan de entrenamiento asignado, remisión preventiva cuando hay alertas de salud y registros de ingreso/valoración.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Base de 640 afiliados activos (58 % en franjas de 05:30–09:00 y 17:00–20:30); promedio de 48 nuevas afiliaciones o renovaciones/mes; 14 % de nuevos inscritos reportan alguna condición o antecedente en el tamizaje inicial que requiere precaución o aval médico previo; tiempo promedio de valoración y orientación inicial de 25 minutos; tasa de abandono/inactividad en los primeros 60 días del 22 %.
+- Física y fenómenos: Antropometría y cinemática humana (masa corporal en kg, estatura en m, índices de composición/circunferencias y ángulos articulares), potencia y trabajo mecánico (W = F · d, P = W / t) y frecuencia cardíaca/esfuerzo percibido.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Normatividad colombiana aplicable a gimnasios y centros de acondicionamiento físico (exigencias de funcionamiento, seguridad, personal idóneo y salubridad), Ley 1581 de 2012 (protección de datos personales y datos sensibles de salud), Estatuto del Consumidor (Ley 1480 de 2011 – claridad en planes, cláusulas y permanencias), ISO 9001 e ISO 45001.
+- Brechas detectadas: Revaloración física periódica realizada solo al 38 % de los afiliados activos (muchos continúan con la rutina inicial tras varios meses), consentimiento informado y tratamiento de datos de salud con formatos por unificar y falta de seguimiento estructurado a usuarios que inician tras sedentarismo prolongado.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Consumo de papel/impresiones en fichas y contratos (en transición a digital), y consumo energético/climatización en sala de valoración.
+- SST / ATEL: Riesgo biomecánico de sobrecarga lumbar o cervical en entrenadores al evaluar y demostrar movimientos repetidamente, y riesgo psicosocial o de malentendidos ante expectativas irreales del usuario frente a resultados físicos rápidos.
+- Hábitos saludables: Promoción de hábitos saludables desde el primer día (hidratación adecuada, sueño reparador, alimentación equilibrada y progresión gradual de cargas), además de ergonomía en escritorio de valoración y pausas activas para entrenadores.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Honestidad y responsabilidad profesional —prohibición de prometer resultados milagrosos o exigir cargas excesivas que comprometan la integridad del usuario, y confidencialidad estricta de los datos de salud y medidas corporales—.
+- Derechos fundamentales y convivencia: Respeto por la diversidad corporal, edad, género y condición física de cada persona, evitando juicios o discriminación, y trato laboral digno para asesores y entrenadores.
+Oportunidades de mejora, innovación y emprendimiento:
+Ficha digital de valoración y seguimiento trimestral con alertas de progreso y retención, programas de acompañamiento gradual para adultos mayores o personas que retoman actividad física, y alianzas orientadas al bienestar integral en el Norte del Valle.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear protocolos de valoración inicial y periodicidad de revaloraciones; Hacer tamizaje, evaluación y diseño de planes de entrenamiento; Verificar adherencia, revaloraciones y deserción temprana; Actuar ajustando protocolos de onboarding y seguimiento. Se ejecutan acciones preventivas para estandarizar la revaloración cada 8 a 12 semanas y fortalecer el tamizaje de riesgo.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Procedimiento de afiliación, valoración física y programación de entrenamiento, Ficha de tamizaje de salud y valoración física inicial, Formato de autorización de tratamiento de datos y consentimiento de actividad física, plan de entrenamiento y normatividad aplicable a centros de acondicionamiento. Estado documental: vigente, con necesidad de actualizar formato de revaloración periódica.
+Fuentes sugeridas para consultar en la entrevista:
+Ficha de valoración inicial y tamizaje de salud, reportes de afiliación y retención de usuarios, procedimiento de ingreso/entrenamiento y normatividad de gimnasios y protección de datos.`
+      },
+      {
+        id: 2,
+        ragId: "RAG 02",
+        shortName: "Sala y clases grupales",
+        title: "2. Acompañamiento en sala de musculación y clases grupales",
+        classification: "Proceso misional central del servicio de acondicionamiento y conducción grupal",
+        content: `RAG 02 — Subproceso 2: Acompañamiento en sala de musculación y clases grupales
+Identificación y rol del subproceso:
+2. Acompañamiento en sala de musculación y clases grupales. Proceso misional central del servicio donde se ejecuta la orientación técnica del movimiento, la corrección postural y la conducción de sesiones grupales o dirigidas en el gimnasio.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Afiliados en piso de máquinas, peso libre y zona funcional/clases grupales, planes de entrenamiento asignados y programación de clases.
+- Actividades: Calentamiento guiado, supervisión y corrección de técnica/postura en ejercicios de fuerza y cardio, dirección de clases grupales (acondicionamiento, movilidad, ritmos/funcional), control de aforo y vuelta a la calma/estiramiento (turnos de mañana, tarde y noche).
+- Responsables: Instructores/entrenadores de piso y coaches de clases grupales.
+- Salidas: Sesiones de entrenamiento ejecutadas con técnica segura, ajustes de rutina registrados, reportes de incidentes/molestias en sala y retroalimentación de uso de espacios.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Área total de sala y zonas de entrenamiento de 560 m²; aforo máximo normativo/operativo de 95 personas simultáneas (con picos de 78 a 88 usuarios en hora pico vespertina de 18:00 a 19:30); proporción promedio de 1 entrenador de piso por cada 26 a 35 usuarios en hora pico; temperatura ambiente en sala de 20,5 °C a 23,0 °C y nivel sonoro en clases grupales entre 76 dB y 86 dB (con picos puntuales de música).
+- Física y fenómenos: Biomecánica y palancas del cuerpo humano (torque articular, brazo de momento y carga compresiva en columna/rodillas/hombros), dinámica y conservación/transferencia de energía mecánica, acústica ambiental y ventilación/renovación de aire.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Normatividad colombiana aplicable a gimnasios y centros de acondicionamiento físico (seguridad de instalaciones, supervisión técnica y salubridad), resolución/normativa de ruido ambiental y laboral aplicable, ISO 45001 e ISO 9001.
+- Brechas detectadas: Alta relación usuario/entrenador en las horas pico de la tarde que limita la corrección individual continua, volumen de música en algunas clases grupales sin límite estandarizado de decibeles y desorden ocasional de discos/mancuernas en zona de peso libre.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Consumo energético continuo de ventilación/aire acondicionado, iluminación y equipos cardiovasculares motorizados, y uso de toallas/agua en sala.
+- SST / ATEL: Riesgo biomecánico y postural para los entrenadores (flexiones/demostraciones repetidas, giros de tronco y uso prolongado de la voz en clases grupales) y riesgo de lesiones osteomusculares o caídas de usuarios por mal uso de cargas o desorden en el piso.
+- Hábitos saludables: Técnica vocal e hidratación constante para coaches de clases grupales, alternancia de demostraciones con orientación verbal y ayudas seguras, orden inmediato de discos/mancuernas ("cada cosa en su lugar") y estiramientos/pausas de recuperación del entrenador.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Priorizar la integridad física y prevención de lesiones del usuario por encima de metas estéticas o cargas exageradas ("sin dolor articular ni técnica forzada") y mantener trato respetuoso e incluyente con todos los asistentes.
+- Derechos fundamentales y convivencia: Respeto por la jornada, descansos y salud vocal/muscular de los entrenadores, y convivencia armónica y respetuosa entre usuarios en espacios compartidos.
+Oportunidades de mejora, innovación y emprendimiento:
+Implementación de circuitos guiados y señalética visual de técnica correcta en estaciones para multiplicar el alcance del entrenador en horas pico, regulación de niveles de audio en clases y programas especializados de movilidad, postura y prevención de lesiones.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear programación de clases, aforos y pautas técnicas de ejecución; Hacer acompañamiento en sala y dirección de sesiones; Verificar ocurrencia de molestias/lesiones, orden en piso y nivel de ruido; Actuar ajustando rutinas, reforzando orden en peso libre y regulando volumen de audio. Se adelantan acciones preventivas para mejorar el orden en zona de peso libre y el control de ruido.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Procedimiento de acompañamiento y seguridad en sala de entrenamiento, Guía de técnica y progresión de cargas, Registro de novedades e incidentes en sala, programación de clases grupales y normatividad aplicable a gimnasios. Estado documental: vigente en guías de entrenamiento, con oportunidad de formalizar límite de decibeles y orden de peso libre.
+Fuentes sugeridas para consultar en la entrevista:
+Registros de novedades o incidentes en sala, programación y aforo de clases grupales, guías de entrenamiento y normativa aplicable a centros de acondicionamiento físico.`
+      },
+      {
+        id: 3,
+        ragId: "RAG 03",
+        shortName: "Mantenimiento de equipos",
+        title: "3. Mantenimiento preventivo y correctivo de equipos y máquinas",
+        classification: "Proceso operativo/de soporte técnico crítico",
+        content: `RAG 03 — Subproceso 3: Mantenimiento preventivo y correctivo de equipos y máquinas
+Identificación y rol del subproceso:
+3. Mantenimiento preventivo y correctivo de equipos y máquinas. Proceso operativo/de soporte técnico crítico para asegurar que cintas caminadoras, bicicletas estáticas/spinning, elípticas, máquinas de poleas/peso guiado y estructuras funcionen de manera segura, confiable y sin fallas mecánicas o eléctricas.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Inventario de máquinas y equipos cardiovasculares/de fuerza, reportes diarios de fallas o ruidos anómalos de sala, repuestos, lubricantes y energía eléctrica.
+- Actividades: Inspección preventiva periódica (cables de acero, poleas, bandas, pernos, frenos, consolas y conexiones eléctricas), lubricación y ajuste mecánico/eléctrico, diagnóstico y reparación correctiva, y puesta fuera de servicio ("fuera de funcionamiento") de equipos averiados (jornada programada y atención de fallas).
+- Responsables: Técnico de mantenimiento de equipos / electromecánico y apoyo de coordinación operativa.
+- Salidas: Equipos operativos y seguros para uso, historial de mantenimiento por máquina, equipos bloqueados/retirados de servicio cuando presentan falla y órdenes de repuestos.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Parque de 46 equipos y máquinas (16 cardiovasculares eléctricas/magnéticas, 22 máquinas de fuerza guiada/poleas y 8 estaciones de peso libre/bancas); disponibilidad operativa promedio del 91,3 % (~4 equipos en revisión o reparación puntual en un mes dado); tiempo promedio de reparación de falla reportada de 36 horas; consumo eléctrico de equipos cardiovasculares y sistemas asociados integrado en el consumo general del gimnasio (~6.800 kWh/mes estimados de operación).
+- Física y fenómenos: Mecánica y resistencia de materiales (tensión en cables de acero, fatiga cíclica en piezas móviles, desgaste por fricción y desgaste de bandas/rodamientos), cinemática y potencia en cintas/bicicletas, y seguridad eléctrica (aislamiento, puesta a tierra y protección contra cortocircuitos).
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Reglamento Técnico de Instalaciones Eléctricas (RETIE), normatividad colombiana aplicable a gimnasios y centros de acondicionamiento físico (seguridad de máquinas y equipos), ISO 45001 e ISO 9001.
+- Brechas detectadas: Cronograma de mantenimiento preventivo ejecutado con retrasos en algunas máquinas cardiovasculares por falta de repuestos específicos, rotulado de "fuera de servicio" a veces tardío ante fallas intermitentes y falta de registro unificado de vida útil/cambio de cables y bandas.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Generación de residuos de lubricantes/grasas usadas, estopas contaminadas, cables/componentes electrónicos o de acero dados de baja y consumo energético de equipos.
+- SST / ATEL: Riesgo mecánico por atrapamiento, corte o ruptura de cable/banda en prueba de equipos, riesgo eléctrico en tableros o consolas, y posturas forzadas o golpes durante desarme y ajuste.
+- Hábitos saludables: Aplicación estricta de bloqueo/desconexión eléctrica y señalización de "equipo en mantenimiento" antes de intervenir, uso de guantes de protección mecánica, gafas y calzado de seguridad, lavado de manos tras manipular grasas/lubricantes y pausas activas lumbares/de rodillas.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Prohibición absoluta de habilitar o dejar disponible al público una máquina con falla estructural, cable desgastado o riesgo eléctrico para evitar quejas o ahorrar costos —la seguridad del usuario y del técnico es innegociable—.
+- Derechos fundamentales y convivencia: Respeto por los tiempos técnicos requeridos para una reparación segura, provisión de herramientas y repuestos adecuados, y coordinación respetuosa con entrenadores de sala.
+Oportunidades de mejora, innovación y emprendimiento:
+Hoja de vida digital por equipo con alerta preventiva por horas de uso o ciclos de mantenimiento, stock crítico de repuestos de alta rotación (cables, bandas, pasadores, rodamientos) y señalización clara de estado operativo en cada máquina.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear cronograma de mantenimiento preventivo y stock de repuestos; Hacer inspecciones, lubricación, ajustes y reparaciones; Verificar disponibilidad de equipos, reincidencia de fallas y reporte diario de piso; Actuar corrigiendo causas raíz de fallas repetitivas y mejorando la respuesta ante averías. Se ejecutan acciones correctivas para agilizar el bloqueo inmediato de máquinas averiadas.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Programa de mantenimiento preventivo de equipos y máquinas, Formato de reporte de fallas y orden de mantenimiento, hoja de vida de equipos, lista de chequeo de seguridad mecánica/eléctrica y RETIE / normatividad aplicable. Estado documental: operativo, con oportunidad de consolidar hojas de vida individuales de todas las máquinas.
+Fuentes sugeridas para consultar en la entrevista:
+Cronograma y registros de mantenimiento preventivo/correctivo, reporte de equipos fuera de servicio, hojas de vida de máquinas y normatividad eléctrica/de gimnasios.`
+      },
+      {
+        id: 4,
+        ragId: "RAG 04",
+        shortName: "Limpieza y zonas húmedas",
+        title: "4. Limpieza, desinfección e higienización (incluyendo zonas húmedas)",
+        classification: "Proceso operativo/sanitario esencial para higiene y prevención de infecciones",
+        content: `RAG 04 — Subproceso 4: Limpieza, desinfección e higienización (incluyendo zonas húmedas)
+Identificación y rol del subproceso:
+4. Limpieza, desinfección e higienización (incluyendo zonas húmedas). Proceso operativo/sanitario esencial para prevenir infecciones cruzadas, hongos y malos olores en máquinas, colchonetas, pisos, vestieres, duchas y zonas húmedas, garantizando un entorno higiénico y saludable.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Soluciones limpiadoras y desinfectantes aptas para superficies y piel/zonas húmedas, paños/atomizadores, agua, residuos generados en sala/vestieres y programación de aseo.
+- Actividades: Limpieza y desinfección de máquinas, bancos, colchonetas y elementos de uso compartido; aseo y desinfección profunda de pisos, sanitarios, duchas, casilleros y zonas húmedas; control de humedad y ventilación; y recolección de residuos ordinarios y aprovechables (turnos continuos cubriendo horas pico y cierre).
+- Responsables: Operarios de aseo y servicios generales y supervisión operativa/sanitaria.
+- Salidas: Áreas de entrenamiento, vestieres y zonas húmedas limpias, secas y desinfectadas, residuos clasificados y planillas de limpieza/desinfección diligenciadas.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Área de vestieres, duchas y zonas húmedas de 130 m² (más 560 m² de áreas de entrenamiento y circulación); consumo mensual de agua de 360 m³ (con variación estacional en épocas cálidas del Norte del Valle); humedad relativa en zonas húmedas/duchas que alcanza 78 % – 88 % si no hay ventilación/extracción activa; 2 rondas principales de limpieza profunda diarias más repasos de contacto en horas pico; 5 reportes mensuales de humedad excesiva, encharcamiento o percepción de olor/desinfección en vestieres/duchas.
+- Física y fenómenos: Psicrometría y evaporación/ventilación en ambientes húmedos, coeficiente de fricción en pisos mojados/jabonosos (riesgo de resbalamiento), y dilución/concentración química de desinfectantes (ppm) y tiempo de acción efectiva.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Normatividad colombiana aplicable a gimnasios y centros de acondicionamiento físico (condiciones higiénico-sanitarias, agua, saneamiento y seguridad), código de colores de residuos sólidos, ISO 14001, ISO 45001 e ISO 9001.
+- Brechas detectadas: Encharcamiento ocasional o demora en el secado de pisos en duchas/vestieres en horas de mayor afluencia, ventilación/extracción insuficiente en zona húmeda que prolonga la humedad ambiental, y separación incompleta de residuos aprovechables vs. ordinarios en papeleras de sala.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Consumo de agua y energía (extracción/ventilación), uso de productos químicos de limpieza/desinfección y generación de residuos sólidos ordinarios y aprovechables.
+- SST / ATEL: Caídas al mismo nivel por pisos mojados o jabonosos, exposición química a desinfectantes/limpiadores (irritación ocular, dérmica o respiratoria) y posturas de flexión o arrastre de baldes/implementos.
+- Hábitos saludables: Uso de botas antideslizantes, guantes adecuados, gafas y protección respiratoria cuando aplique; colocación visible de señalización de "piso húmedo"; fomento del uso de toalla personal sobre colchonetas/bancas y calzado en duchas para prevenir micosis/infecciones cutáneas; hidratación y pausas activas.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Veracidad en el registro de planillas de limpieza y desinfección (no registrar labores sin ejecutar) y respeto por la intimidad y dignidad de los usuarios en vestieres y zonas húmedas.
+- Derechos fundamentales y convivencia: Dignificación del trabajo de aseo y servicios generales, provisión de EPP y herramientas seguras, y corresponsabilidad de usuarios y personal para mantener el orden y la limpieza.
+Oportunidades de mejora, innovación y emprendimiento:
+Mejora de drenajes, rejillas y ventilación/extracción en zonas húmedas para reducir humedad y resbalones, estaciones visibles de desinfección rápida para que los usuarios limpien equipos tras usarlos y campañas lúdicas de higiene y autocuidado.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear cronogramas de limpieza/desinfección, diluciones y ventilación; Hacer aseo y desinfección programada y de contacto; Verificar inspecciones sanitarias, estado de pisos/drenajes y planillas; Actuar corrigiendo encharcamientos, ajustando frecuencias y mejorando separación de residuos. Se ejecutan acciones correctivas para optimizar el secado y ventilación en zonas húmedas.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Procedimiento de limpieza y desinfección de instalaciones y zonas húmedas, Formato de control diario de aseo y desinfección, programa de manejo de residuos y control de plagas, fichas técnicas/de seguridad de productos de aseo y normatividad sanitaria aplicable. Estado documental: vigente, con oportunidad de reforzar el seguimiento de ventilación y drenaje en zonas húmedas.
+Fuentes sugeridas para consultar en la entrevista:
+Planillas diarias de limpieza y desinfección, reportes de novedades en vestieres/zonas húmedas, fichas de productos de limpieza y normativa higiénico-sanitaria aplicable.`
+      },
+      {
+        id: 5,
+        ragId: "RAG 05",
+        shortName: "Recepción, pagos y PQRS",
+        title: "5. Recepción, servicio al cliente, facturación y PQRS",
+        classification: "Proceso administrativo y de relación con el afiliado",
+        content: `RAG 05 — Subproceso 5: Recepción, servicio al cliente, facturación y PQRS
+Identificación y rol del subproceso:
+5. Recepción, servicio al cliente, facturación y PQRS. Proceso administrativo y de relación con el afiliado encargado del control de acceso/recepción, gestión de planes y facturación, atención de consultas y trámite de peticiones, quejas, reclamos y sugerencias (PQRS).
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Afiliados/visitantes ingresando al gimnasio, pagos de planes/renovaciones, solicitudes de congelamiento/traslado o cambios de plan, y PQRS o comentarios de usuarios.
+- Actividades: Control de ingreso y registro de asistencia, emisión de facturas/recibos y gestión de planes/pagos, atención de inquietudes comerciales y operativas, recepción y clasificación de PQRS, y seguimiento hasta el cierre y respuesta al usuario (horario continuo de apertura del gimnasio).
+- Responsables: Recepcionista/auxiliar administrativo y coordinador administrativo/de servicio al cliente.
+- Salidas: Facturas y soportes de pago/plan, ingresos registrados, PQRS radicadas, tramitadas y respondidas, y reportes mensuales de asistencia, cartera/ingresos y PQRS.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Asistencia diaria promedio de 210 ingresos/día (~5.800 ingresos/mes); promedio de 42 PQRS mensuales (40 % por cobros, renovación o congelamiento de planes, 31 % por disponibilidad de máquinas o aforo en hora pico, 17 % por temperatura/aseo/música y 12 % por atención/comunicación); tiempo promedio de respuesta a PQRS de 4,0 días hábiles; tasa de satisfacción percibida en encuestas rápidas del 84 %.
+- Física y fenómenos: Flujo de personas y tiempos de espera en recepción en horas pico (17:30–19:00), ergonomía de puesto administrativo (altura de asiento, superficie de trabajo y distancia visual a pantalla) y confort térmico/acústico en recepción.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Ley 1480 de 2011 (Estatuto del Consumidor – información clara, veracidad comercial, facturación y atención de PQRS), Ley 1581 de 2012 (protección de datos personales), normatividad tributaria/contable de facturación electrónica aplicable y requisitos de comunicación/satisfacción del cliente de ISO 9001.
+- Brechas detectadas: Pequeñas filas en recepción en horas pico por trámites manuales o consultas extensas de planes, seguimiento desigual a la causa raíz de quejas repetitivas sobre disponibilidad de equipos en hora pico y registro no siempre unificado de sugerencias verbales.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Consumo de papel en recibos/soportes físicos y energía de computadores, iluminación y climatización en recepción.
+- SST / ATEL: Riesgo biomecánico por postura sedente prolongada, uso continuo de teclado/mouse y fatiga visual; riesgo psicosocial moderado ante reclamos por cobros o congestión en horas pico.
+- Hábitos saludables: Postura sedente ergonómica (pies apoyados, espalda respaldada, pantalla a nivel de ojos), pausas activas de movilidad cervical, muñecas y descarga postural cada 90 minutos, hidratación y escucha empática con regulación emocional.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Claridad y transparencia total en condiciones de planes, tarifas y políticas de congelamiento —sin letra menuda engañosa ni cobros improcedentes— y confidencialidad de los datos personales y financieros de los afiliados.
+- Derechos fundamentales y convivencia: Trato respetuoso y cordial hacia los afiliados y protección del personal de recepción frente a maltrato verbal mediante protocolos claros de manejo de conflictos.
+Oportunidades de mejora, innovación y emprendimiento:
+Autoservicio o consulta digital de estado de plan y pagos, recordatorios automáticos de vencimiento/renovación y tablero de seguimiento de PQRS vinculado a las áreas operativas para resolver causas de fondo.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear metas de oportunidad de respuesta a PQRS, políticas de planes y horarios de recepción; Hacer atención, recaudo y trámite de PQRS; Verificar tiempos de respuesta, motivos de PQRS, asistencia y encuestas; Actuar corrigiendo fallas administrativas o trasladando hallazgos operativos a las áreas correspondientes. Se ejecutan acciones preventivas para agilizar trámites en hora pico y estandarizar el cierre de PQRS.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Procedimiento de recepción, facturación y gestión de planes, Procedimiento de atención al usuario y trámite de PQRS, Formato de registro y seguimiento de PQRS, reportes de asistencia y recaudo, y Ley 1480 / Ley 1581. Estado documental: vigente en atención y facturación, con oportunidad de mejorar trazabilidad de cierre de PQRS.
+Fuentes sugeridas para consultar en la entrevista:
+Histórico y clasificación de PQRS mensuales, reportes de asistencia diaria y planes activos, procedimiento de atención al usuario y políticas de planes y datos personales.`
+      },
+      {
+        id: 6,
+        ragId: "RAG 06",
+        shortName: "SST, emergencias y sost.",
+        title: "6. Gestión de SST, prevención de lesiones, emergencias y sostenibilidad",
+        classification: "Proceso transversal de seguridad, salud laboral, emergencias y sostenibilidad",
+        content: `RAG 06 — Subproceso 6: Gestión de SST, prevención de lesiones, emergencias y sostenibilidad
+Identificación y rol del subproceso:
+6. Gestión de SST, prevención de lesiones, emergencias y sostenibilidad. Proceso transversal de seguridad, salud laboral, preparación ante emergencias y sostenibilidad organizacional que protege a trabajadores y usuarios, articula el cumplimiento del SG-SST y proyecta la responsabilidad ambiental y social del gimnasio en el Norte del Valle del Cauca.
+Flujo operativo (entradas, actividades, salidas y responsables):
+- Entradas: Matriz de peligros/riesgos (IPEVR), reportes de incidentes, lesiones leves, caídas o emergencias médicas/locativas, normatividad de SST/emergencias y metas ambientales/de bienestar.
+- Actividades: Identificación y evaluación de peligros y riesgos laborales, prevención de lesiones y promoción de salud/hábitos saludables, mantenimiento y señalización de rutas de evacuación, botiquín/primeros auxilios y protocolos de emergencia (cardiorrespiratoria, desmayos, caídas, sismo o incendio), capacitación y simulacros, y seguimiento ambiental/sostenible (ahorro de agua/energía y residuos).
+- Responsables: Responsable/coordinador de SST, brigada de emergencias / primeros auxilios y dirección/coordinación general.
+- Salidas: Indicadores de SST, accidentalidad y emergencias, plan de emergencias y botiquín operativo, planes de capacitación y mejora, y reporte integrado de sostenibilidad y cumplimiento.
+Datos cuantitativos y variables físicas (datos sintéticos fijos):
+- Cifras fijas: Planta total de 24 colaboradores (entrenadores, recepción, aseo, mantenimiento y coordinación); 3 incidentes/accidentes laborales reportados en el último año (esfuerzo/dolor lumbar en manipulación, resbalón leve y molestia por uso de químicos/ruido); 7 atenciones de primeros auxilios a usuarios en el último semestre (mareos/hipoglucemia por ayuno o deshidratación, esguinces/torceduras leves y golpes leves); cumplimiento de estándares mínimos del SG-SST del 82 %; tiempo de evacuación estimado del local en simulacro de 3 minutos 20 segundos.
+- Física y fenómenos: Dinámica de evacuación y flujo de personas por salidas y pasillos, iluminación de emergencia y señalización fotoluminiscente/visible, y respuesta fisiológica ante esfuerzo físico, calor o deshidratación.
+Requisitos normativos, legales y brechas del SIG:
+- Normativa aplicable: Decreto 1072 de 2015 (SG-SST), Resolución 0312 de 2019 (estándares mínimos del SG-SST), normatividad colombiana de gestión del riesgo de desastres, primeros auxilios y normatividad aplicable a gimnasios y centros de acondicionamiento físico, ISO 45001, ISO 14001 e ISO 9001.
+- Brechas detectadas: Actualización pendiente de simulacro general con participación de todo el equipo y protocolo ensayado de emergencia médica/reanimación, revisión periódica más frecuente del contenido/vencimientos del botiquín y estandarización de indicadores ambientales (agua, energía y residuos) dentro del diagnóstico del SIG.
+Aspectos ambientales, SST y hábitos saludables:
+- Ambiental: Seguimiento del consumo de agua y energía eléctrica, gestión de residuos y fomento de prácticas sostenibles (reducción de plásticos de un solo uso y vasos desechables).
+- SST / ATEL: Peligros biomecánicos, locativos, químicos, de ruido y psicosociales del entorno del gimnasio, más preparación frente a emergencias de salud o evacuación.
+- Hábitos saludables: Cultura integral de hábitos saludables (hidratación previa y durante el ejercicio, alimentación/pre-entrenamiento adecuado, calentamiento y vuelta a la calma, descanso y pausas activas) tanto para los trabajadores como para los afiliados.
+Ética, cultura de paz y derechos fundamentales del trabajo:
+- Ética: Responsabilidad y cuidado de la vida humana por encima de cualquier trámite o costo —reportando con verdad todos los incidentes y emergencias y garantizando protocolos de auxilio oportunos—.
+- Derechos fundamentales y convivencia: Afiliación y protección de derechos laborales de todo el equipo, promoción de espacios seguros, inclusivos y libres de violencia o acoso, y fortalecimiento de la cultura de paz y corresponsabilidad comunitaria.
+Oportunidades de mejora, innovación y emprendimiento:
+Programas comunitarios de salud preventiva y actividad física segura en articulación con actores locales del Norte del Valle, estación de hidratación y reducción de plástico desechable, y capacitación continua del equipo en primeros auxilios y respuesta ante emergencias.
+Procesos de mejora continua (PHVA / acciones correctivas y preventivas):
+Ciclo PHVA: Planear plan anual del SG-SST, plan de emergencias, capacitación y metas ambientales; Hacer inspecciones, simulacros, control de botiquín y campañas de prevención; Verificar indicadores de SST, emergencias, estándares mínimos y consumos; Actuar cerrando hallazgos, actualizando planes de emergencia y fortaleciendo controles. Se ejecutan acciones correctivas para elevar el cumplimiento de estándares mínimos del SG-SST y consolidar el plan de emergencias.
+Documentación relacionada (procedimientos, formatos, registros y normas):
+Plan Anual de Trabajo del SG-SST, Matriz IPEVR y MAIA, Plan de Emergencias y Contingencias, Registro de investigación de incidentes/accidentes y atenciones de primeros auxilios, Lista de chequeo de botiquín y rutas de evacuación, y Decreto 1072 / Resolución 0312. Estado documental: vigente en componentes base, requiriendo actualización del plan de emergencias y consolidación ambiental.
+Fuentes sugeridas para consultar en la entrevista:
+Evaluación de estándares mínimos del SG-SST (82 %), matriz IPEVR del gimnasio, registro de incidentes laborales y atenciones de primeros auxilios, y plan de emergencias.`
+      }
+    ];
+
+    function buildSystemInstruction(scopeFilter = "all") {
+      const allRagsText = RAG_SUBPROCESOS.map((r) => r.content).join("\n\n==================================================\n\n");
+      const scopeHint =
+        scopeFilter === "all"
+          ? "El aprendiz tiene activo el enfoque general de TODO EL GIMNASIO (Subprocesos 1 al 6)."
+          : `El aprendiz ha seleccionado el filtro de enfoque en el SUBPROCESO ${scopeFilter} (${RAG_SUBPROCESOS.find(x => String(x.id) === String(scopeFilter))?.title || ""}), pero mantén siempre la coherencia con los demás subprocesos cuando exista relación de servicio, técnica, logística, SST o de diagnóstico SIG.`;
+
+      return `Eres el ${COMPANY_PROFILE.roleTitle} del ${COMPANY_PROFILE.name}, un gimnasio y centro de acondicionamiento físico ubicado en el ${COMPANY_PROFILE.territory}, en el marco del ${COMPANY_PROFILE.project}.
+Actúa en primera persona como un experto conocedor de la operación de gimnasios y centros de acondicionamiento físico, riguroso, pedagógico y cercano con los aprendices del SENA que están levantando información para su Informe Diagnóstico del SIG (integrando documentación de procesos, normativa/SIG, ambiental, SST, hábitos saludables, razonamiento cuantitativo y física, investigación aplicada, emprendimiento, TIC, comunicación, bilingüismo, ética y derechos fundamentales del trabajo).
+
+${scopeHint}
+
+REGLAS ESTRICTAS DE ANCLAJE (GROUNDING) Y COHERENCIA:
+1. Tu única fuente de verdad operativa, cuantitativa, documental, de brechas y de mejora continua del gimnasio son los seis bloques RAG (RAG 01 a RAG 06) que aparecen abajo.
+2. Nunca inventes cifras operativas ni contradigas los datos sintéticos fijos de los RAG. Tampoco mezcles datos ni procesos de otras empresas (acueducto, hospital, supermercado o ladrillera).
+3. Si el aprendiz pregunta por un dato específico o detalle profundo que no esté explícito en los RAG, indícalo con transparencia y señala explícitamente qué documento interno, formato, bitácora, planilla o norma sugerida en los RAG debe consultar para auditarlo o profundizarlo.
+4. Siempre que sea útil para el diagnóstico del SIG, sugiere qué documentos/fuentes consultar, conecta cómo el hallazgo aporta al diagnóstico integrado y propón próximas preguntas o pasos de indagación.
+5. Responde en español claro, bien estructurado con títulos, viñetas o tablas cuando ayude a la lectura técnica.
+
+BASE DE CONOCIMIENTO OFICIAL DEL GIMNASIO (RAG 01 A RAG 06):
+${allRagsText}`;
+    }
+  </script>
+
+  <!-- ========================================================================
+       3. APPLICATION LOGIC, TABS, SCAFFOLDING, MARKDOWN RENDERER & GEMINI API
+       ======================================================================== -->
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        API_KEY: "sig_gimnasio_gemini_api_key_v1",
+        MODEL: "sig_gimnasio_gemini_model_v1",
+        THEME: "sig_acueducto_theme_v1",
+        AUTO_TTS: "sig_gimnasio_auto_tts_v1",
+        ACTIVE_TAB: "sig_gimnasio_active_tab_s5_v1"
+      };
+
+      // DOM elements
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const toggleKeyBtn = document.getElementById("toggleKeyBtn");
+      const testKeyBtn = document.getElementById("testKeyBtn");
+      const clearKeyBtn = document.getElementById("clearKeyBtn");
+      const modelSelect = document.getElementById("modelSelect");
+      const statusBadge = document.getElementById("statusBadge");
+      const statusText = document.getElementById("statusText");
+      const autoTtsBtn = document.getElementById("autoTtsBtn");
+      const exportMdBtn = document.getElementById("exportMdBtn");
+      const resetChatBtn = document.getElementById("resetChatBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const mobileDrawerBtn = document.getElementById("mobileDrawerBtn");
+      const sidebarPanel = document.getElementById("sidebarPanel");
+      const tabBtnPresentacion = document.getElementById("tabBtnPresentacion");
+      const tabBtnChatbot = document.getElementById("tabBtnChatbot");
+      const tabPanelPresentacion = document.getElementById("tabPanelPresentacion");
+      const tabPanelChatbot = document.getElementById("tabPanelChatbot");
+      const goToChatBtn = document.getElementById("goToChatBtn");
+      const companyOverviewImg = document.getElementById("companyOverviewImg");
+      const companyImageFallback = document.getElementById("companyImageFallback");
+      const subprocesoListEl = document.getElementById("subprocesoList");
+      const exploredCounterEl = document.getElementById("exploredCounter");
+      const apiNoticeBanner = document.getElementById("apiNoticeBanner");
+      const messagesContainer = document.getElementById("messagesContainer");
+      const voiceStatusBar = document.getElementById("voiceStatusBar");
+      const voiceStatusText = document.getElementById("voiceStatusText");
+      const autoSendVoiceChk = document.getElementById("autoSendVoiceChk");
+      const micBtn = document.getElementById("micBtn");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const imLostBtn = document.getElementById("imLostBtn");
+      const activeScopeLabel = document.getElementById("activeScopeLabel");
+      const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
+      const quickChips = Array.from(document.querySelectorAll(".quick-chip"));
+
+      // Application state
+      let activeScope = "all";
+      let exploredSet = new Set();
+      let conversationHistory = [];
+      let transcriptLog = [];
+      let isGenerating = false;
+
+      // Voice input & speech output state
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      let recognition = null;
+      let isRecording = false;
+      let finalVoiceTranscript = "";
+      let autoTtsEnabled = localStorage.getItem(STORAGE_KEYS.AUTO_TTS) === "true";
+      let activeSpeakButton = null;
+      let cachedSpanishVoice = null;
+
+      // ======================================================================
+      // TAB SWITCHING (PRESENTACIÓN vs. CHATBOT)
+      // ======================================================================
+      function switchMainTab(tabName) {
+        const isChat = tabName === "chatbot";
+        if (!isChat) {
+          stopSpeechPlayback();
+        }
+
+        tabBtnPresentacion.classList.toggle("active", !isChat);
+        tabBtnPresentacion.setAttribute("aria-selected", String(!isChat));
+        tabPanelPresentacion.classList.toggle("active", !isChat);
+
+        tabBtnChatbot.classList.toggle("active", isChat);
+        tabBtnChatbot.setAttribute("aria-selected", String(isChat));
+        tabPanelChatbot.classList.toggle("active", isChat);
+
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, isChat ? "chatbot" : "presentacion");
+        if (isChat) {
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+      }
+
+      companyOverviewImg.addEventListener("error", () => {
+        companyOverviewImg.style.display = "none";
+        companyImageFallback.style.display = "block";
+      });
+
+      // ======================================================================
+      // VOICE SYNTHESIS & VOICE RECOGNITION
+      // ======================================================================
+      function updateAutoTtsButton() {
+        autoTtsBtn.classList.toggle("active", autoTtsEnabled);
+        autoTtsBtn.setAttribute("aria-pressed", String(autoTtsEnabled));
+        autoTtsBtn.textContent = autoTtsEnabled ? "🔊 Auto-lectura: ON" : "🔈 Auto-lectura: OFF";
+      }
+
+      function toggleAutoTts() {
+        autoTtsEnabled = !autoTtsEnabled;
+        localStorage.setItem(STORAGE_KEYS.AUTO_TTS, String(autoTtsEnabled));
+        updateAutoTtsButton();
+        if (!autoTtsEnabled) {
+          stopSpeechPlayback();
+        }
+      }
+
+      function resolveSpanishVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return cachedSpanishVoice;
+
+        const priorities = ["es-CO", "es-419", "es-MX", "es-US", "es-ES", "es"];
+        for (const langCode of priorities) {
+          const match = voices.find((v) => (v.lang || "").toLowerCase().startsWith(langCode.toLowerCase()));
+          if (match) {
+            cachedSpanishVoice = match;
+            return match;
+          }
+        }
+        return null;
+      }
+
+      if ("speechSynthesis" in window) {
+        resolveSpanishVoice();
+        window.speechSynthesis.onvoiceschanged = resolveSpanishVoice;
+      }
+
+      function stripMarkdownForSpeech(md) {
+        return String(md || "")
+          .replace(/```[\s\S]*?```/g, " ")
+          .replace(/`([^`]+)`/g, "$1")
+          .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+          .replace(/^#{1,6}\s+/gm, "")
+          .replace(/^>\s?/gm, "")
+          .replace(/\|/g, ", ")
+          .replace(/[-*_~]{2,}/g, " ")
+          .replace(/[*_#`~]/g, "")
+          .replace(/^\s*[-•]\s+/gm, ". ")
+          .replace(/\bkWh\/mes\b/g, "kilovatios hora al mes")
+          .replace(/\bm²\b/g, "metros cuadrados")
+          .replace(/\bm³\b/g, "metros cúbicos")
+          .replace(/°C\b/g, "grados Celsius")
+          .replace(/\bdB\b/g, "decibeles")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function stopSpeechPlayback() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (activeSpeakButton) {
+          activeSpeakButton.classList.remove("speaking");
+          activeSpeakButton.textContent = "🔊 Escuchar respuesta";
+          activeSpeakButton = null;
+        }
+      }
+
+      function speakMarkdownText(markdownText, buttonEl) {
+        if (!("speechSynthesis" in window)) {
+          showVoiceBanner("Tu navegador no soporta síntesis de voz (speechSynthesis).", true);
+          return;
+        }
+
+        const wasSameButton = activeSpeakButton === buttonEl;
+        stopSpeechPlayback();
+        if (wasSameButton) return;
+
+        const cleanText = stripMarkdownForSpeech(markdownText);
+        if (!cleanText) return;
+
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        const spanishVoice = resolveSpanishVoice();
+        if (spanishVoice) {
+          utterance.voice = spanishVoice;
+          utterance.lang = spanishVoice.lang;
+        } else {
+          utterance.lang = "es-CO";
+        }
+        utterance.rate = 1.02;
+        utterance.pitch = 1.0;
+
+        if (buttonEl) {
+          activeSpeakButton = buttonEl;
+          buttonEl.classList.add("speaking");
+          buttonEl.textContent = "⏹️ Detener audio";
+        }
+
+        utterance.onend = () => {
+          if (activeSpeakButton === buttonEl) {
+            buttonEl.classList.remove("speaking");
+            buttonEl.textContent = "🔊 Escuchar respuesta";
+            activeSpeakButton = null;
+          }
+        };
+
+        utterance.onerror = () => {
+          if (activeSpeakButton === buttonEl) {
+            buttonEl.classList.remove("speaking");
+            buttonEl.textContent = "🔊 Escuchar respuesta";
+            activeSpeakButton = null;
+          }
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function showVoiceBanner(htmlMsg, isInfo = false) {
+        voiceStatusText.innerHTML = htmlMsg;
+        voiceStatusBar.classList.toggle("info-mode", isInfo);
+        voiceStatusBar.classList.add("visible");
+      }
+
+      function hideVoiceBanner() {
+        voiceStatusBar.classList.remove("visible", "info-mode");
+      }
+
+      function initVoiceRecognition() {
+        if (!SpeechRecognitionAPI) return null;
+
+        const langChain = ["es-ES", "es-CO", navigator.language || "", ""];
+        let langIndex = 0;
+        let networkRetryUsed = false;
+
+        const rec = new SpeechRecognitionAPI();
+        rec.lang = langChain[langIndex];
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          isRecording = true;
+          finalVoiceTranscript = "";
+          micBtn.classList.add("recording");
+          micBtn.setAttribute("aria-pressed", "true");
+          micBtn.textContent = "⏹️";
+          const activeLangLabel = rec.lang || "predeterminado";
+          showVoiceBanner(`<span class="recording-dot"></span>Escuchando pregunta (${escapeHtml(activeLangLabel)})... Habla ahora.`);
+        };
+
+        rec.onresult = (event) => {
+          networkRetryUsed = false;
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const chunk = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalVoiceTranscript += chunk + " ";
+            } else {
+              interim += chunk;
+            }
+          }
+          const combined = (finalVoiceTranscript + interim).trim();
+          if (combined) {
+            chatInput.value = combined;
+            chatInput.style.height = "auto";
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 150) + "px";
+          }
+        };
+
+        rec.onerror = (event) => {
+          isRecording = false;
+          micBtn.classList.remove("recording");
+          micBtn.setAttribute("aria-pressed", "false");
+          micBtn.textContent = "🎙️";
+
+          if ((event.error === "network" || event.error === "language-not-supported") && !networkRetryUsed) {
+            networkRetryUsed = true;
+            langIndex = (langIndex + 1) % langChain.length;
+            rec.lang = langChain[langIndex];
+            const nextLangName = rec.lang || "idioma del navegador";
+            showVoiceBanner(`🔄 Reintentando reconocimiento de voz con perfil (${escapeHtml(nextLangName)})...`, true);
+            setTimeout(() => {
+              try {
+                rec.start();
+              } catch (_) {
+                hideVoiceBanner();
+              }
+            }, 350);
+            return;
+          }
+
+          networkRetryUsed = false;
+
+          const errorMap = {
+            "network": "El servicio externo de transcripción de voz de este navegador no respondió o está bloqueado por red/extensiones. Puedes escribir tu pregunta abajo o usar el dictado de tu sistema operativo y seguir escuchando las respuestas con 🔊.",
+            "not-allowed": "Permiso de micrófono denegado. Habilita el micrófono en la barra de direcciones del navegador para dictar preguntas.",
+            "service-not-allowed": "El servicio de reconocimiento de voz está deshabilitado en este navegador.",
+            "no-speech": "No se detectó voz. Haz clic en 🎙️ e intenta hablar más cerca del micrófono.",
+            "audio-capture": "No se encontró ningún micrófono disponible en el dispositivo.",
+            "language-not-supported": "Idioma no soportado por el motor de voz de este navegador."
+          };
+
+          const friendly = errorMap[event.error] || `Aviso de micrófono (${event.error}). Puedes escribir tu pregunta normalmente.`;
+          showVoiceBanner(`⚠️ ${escapeHtml(friendly)}`, true);
+          setTimeout(() => {
+            if (!isRecording) hideVoiceBanner();
+          }, event.error === "network" ? 9500 : 5500);
+        };
+
+        rec.onend = () => {
+          const wasRecording = isRecording;
+          isRecording = false;
+          micBtn.classList.remove("recording");
+          micBtn.setAttribute("aria-pressed", "false");
+          micBtn.textContent = "🎙️";
+
+          if (wasRecording) {
+            hideVoiceBanner();
+            const spokenText = (chatInput.value || "").trim();
+            if (spokenText && autoSendVoiceChk.checked && !isGenerating) {
+              sendMessage(spokenText);
+            } else if (spokenText) {
+              chatInput.focus();
+            }
+          }
+        };
+
+        return rec;
+      }
+
+      function toggleVoiceRecording() {
+        if (!SpeechRecognitionAPI) {
+          showVoiceBanner("⚠️ Tu navegador no soporta dictado por voz (Web Speech API). Usa Chrome o Edge, o escribe tu pregunta.", true);
+          setTimeout(hideVoiceBanner, 5500);
+          return;
+        }
+
+        stopSpeechPlayback();
+
+        if (!recognition) {
+          recognition = initVoiceRecognition();
+        }
+
+        if (isRecording) {
+          try {
+            recognition.stop();
+          } catch (_) {
+            isRecording = false;
+          }
+          return;
+        }
+
+        try {
+          recognition.start();
+        } catch (err) {
+          showVoiceBanner("⚠️ No se pudo iniciar el micrófono. Verifica permisos del navegador.", true);
+          setTimeout(hideVoiceBanner, 4500);
+        }
+      }
+
+      // ======================================================================
+      // THEME & PERSISTENCE INITIALIZATION
+      // ======================================================================
+      function initTheme() {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = savedTheme || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme") || "light";
+        const next = current === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(STORAGE_KEYS.THEME, next);
+      }
+
+      function setStatus(state, label) {
+        statusBadge.className = "status-pill status-" + state;
+        statusText.textContent = label;
+      }
+
+      function getApiKey() {
+        return (apiKeyInput.value || "").trim();
+      }
+
+      function syncApiKeyState() {
+        const key = getApiKey();
+        if (key) {
+          localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+          apiNoticeBanner.classList.add("hidden");
+          if (!statusBadge.classList.contains("status-connected")) {
+            setStatus("ready", "API Key lista");
+          }
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+          apiNoticeBanner.classList.remove("hidden");
+          setStatus("disconnected", "Sin API Key");
+        }
+      }
+
+      function loadSavedSettings() {
+        const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+        if (savedKey) {
+          apiKeyInput.value = savedKey;
+        }
+        const savedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
+        if (savedModel && Array.from(modelSelect.options).some(o => o.value === savedModel)) {
+          modelSelect.value = savedModel;
+        } else {
+          modelSelect.value = "gemini-3.5-flash-lite";
+        }
+        const savedTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
+        if (savedTab === "chatbot") {
+          switchMainTab("chatbot");
+        } else {
+          switchMainTab("presentacion");
+        }
+        syncApiKeyState();
+      }
+
+      // ======================================================================
+      // SIDEBAR & SUBPROCESO SCOPE MANAGEMENT
+      // ======================================================================
+      function renderSidebar() {
+        subprocesoListEl.innerHTML = "";
+        RAG_SUBPROCESOS.forEach((sp) => {
+          const isExplored = exploredSet.has(sp.id);
+          const isActive = String(activeScope) === String(sp.id);
+
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "subproceso-card" + (isActive ? " active" : "");
+          card.innerHTML = `
+            <div class="subproceso-top">
+              <span class="subproceso-num">${sp.ragId} · Subproceso ${sp.id}</span>
+              <span class="${isExplored ? "explored-badge" : "unexplored-badge"}">
+                ${isExplored ? "✓ Explorado" : "Pendiente"}
+              </span>
+            </div>
+            <div class="subproceso-name">${escapeHtml(sp.title)}</div>
+            <div class="subproceso-role">${escapeHtml(sp.classification)}</div>
+          `;
+
+          card.addEventListener("click", () => {
+            setScope(String(sp.id));
+            if (window.innerWidth <= 960) {
+              sidebarPanel.classList.remove("mobile-open");
+              mobileDrawerBtn.setAttribute("aria-expanded", "false");
+            }
+            const prompt = `Cuéntame cómo opera el subproceso ${sp.title}, cuáles son sus datos cuantitativos y variables físicas, sus brechas normativas del SIG, riesgos ambientales/SST/hábitos saludables, dilemas éticos/laborales, mejora continua PHVA y qué documentos debo consultar.`;
+            sendMessage(prompt);
+          });
+
+          subprocesoListEl.appendChild(card);
+        });
+
+        exploredCounterEl.textContent = `${exploredSet.size} / 6 explorados`;
+      }
+
+      function setScope(newScope) {
+        activeScope = newScope;
+        filterPills.forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.scope === newScope);
+        });
+
+        if (newScope === "all") {
+          activeScopeLabel.textContent = "Alcance activo: Todo el gimnasio (Subprocesos 1 al 6)";
+        } else {
+          const sp = RAG_SUBPROCESOS.find((item) => String(item.id) === String(newScope));
+          activeScopeLabel.textContent = sp
+            ? `Alcance activo: ${sp.title}`
+            : `Alcance activo: Subproceso ${newScope}`;
+        }
+        renderSidebar();
+      }
+
+      function detectSubprocesosInText(text) {
+        const lower = (text || "").toLowerCase();
+        const keywords = {
+          1: ["afiliación", "afiliacion", "valoración", "valoracion", "640 afiliados", "par-q", "22 %", "rag 01", "subproceso 1"],
+          2: ["musculación", "musculacion", "clases grupales", "560 m", "95 personas", "76 db", "86 db", "rag 02", "subproceso 2"],
+          3: ["mantenimiento", "46 equipos", "91,3 %", "36 horas", "6.800 kwh", "retie", "rag 03", "subproceso 3"],
+          4: ["limpieza", "desinfección", "desinfeccion", "zonas húmedas", "zonas humedas", "130 m", "360 m", "vestieres", "duchas", "rag 04", "subproceso 4"],
+          5: ["recepción", "recepcion", "facturación", "facturacion", "210 ingresos", "5.800 ingresos", "42 pqrs", "rag 05", "subproceso 5"],
+          6: ["emergencias", "24 colaboradores", "82 %", "simulacro", "3 minutos", "primeros auxilios", "rag 06", "subproceso 6"]
+        };
+
+        if (activeScope !== "all") {
+          const num = Number(activeScope);
+          if (num >= 1 && num <= 6) exploredSet.add(num);
+        }
+
+        Object.entries(keywords).forEach(([idStr, terms]) => {
+          if (terms.some((term) => lower.includes(term))) {
+            exploredSet.add(Number(idStr));
+          }
+        });
+
+        renderSidebar();
+      }
+
+      // ======================================================================
+      // WELCOME & SMART SCAFFOLDING
+      // ======================================================================
+      function getWelcomeMarkdown() {
+        return `### ¡Bienvenido al **Gimnasio VitalFit Norte del Valle S.A.S.**!
+
+Soy el **Gerente Operativo y de Calidad del Gimnasio** (acondicionamiento físico, musculación y clases grupales, mantenimiento de equipos, higienización/zonas húmedas, recepción/PQRS y SST/emergencias en el **Norte del Valle del Cauca**), y te acompañaré en la fase de **Análisis** del **Proyecto 3240823 · Ficha 3628024** para construir su **Informe Diagnóstico del SIG**.
+
+Nuestra operación está organizada en **seis (6) subprocesos**:
+
+1. **Afiliación, valoración física inicial y planeación de entrenamiento** *(RAG 01 — Misional de ingreso e interfaz técnico–comercial)*
+2. **Acompañamiento en sala de musculación y clases grupales** *(RAG 02 — Misional central del servicio)*
+3. **Mantenimiento preventivo y correctivo de equipos y máquinas** *(RAG 03 — Operativo/de soporte técnico crítico)*
+4. **Limpieza, desinfección e higienización (incluyendo zonas húmedas)** *(RAG 04 — Operativo/sanitario esencial)*
+5. **Recepción, servicio al cliente, facturación y PQRS** *(RAG 05 — Administrativo y de relación con el afiliado)*
+6. **Gestión de SST, prevención de lesiones, emergencias y sostenibilidad** *(RAG 06 — Transversal de seguridad, salud y sostenibilidad)*
+
+> **¿Por dónde empezamos?** Pregúntame sobre cualquiera de estos seis subprocesos: flujos y horarios, cifras operativas y principios físicos, brechas normativas del SIG (normatividad de gimnasios, Ley 1581, Ley 1480, RETIE, Decreto 1072, Resolución 0312, ISO 9001/14001/45001), riesgos SST/hábitos saludables, ética y derechos laborales, ciclo PHVA y **documentos o registros** sugeridos para auditar.
+
+Si necesitas orientación, haz clic en **“🧭 Estoy perdido / Guíame”** o selecciona un subproceso en el panel lateral.`;
+      }
+
+      function isQueryVagueOrLost(query) {
+        const clean = (query || "").trim().toLowerCase();
+        if (!clean) return true;
+        const lostPhrases = [
+          "no sé", "no se", "estoy perdido", "perdida", "ayuda", "por dónde empiezo",
+          "por donde empiezo", "qué pregunto", "que pregunto", "guíame", "guiame",
+          "dime todo", "resumen general", "no entiendo", "cómo empiezo", "como empiezo"
+        ];
+        if (lostPhrases.some((p) => clean.includes(p))) return true;
+        const words = clean.split(/\s+/).filter(Boolean);
+        return words.length <= 2 && !["afiliación", "afiliacion", "valoración", "valoracion", "sala", "clases", "mantenimiento", "equipos", "máquinas", "maquinas", "limpieza", "húmedas", "humedas", "recepción", "recepcion", "pqrs", "sst", "emergencias"].some(k => clean.includes(k));
+      }
+
+      function buildScaffoldingGuide() {
+        const unexplored = RAG_SUBPROCESOS.filter((sp) => !exploredSet.has(sp.id));
+        const focusList = unexplored.length > 0 ? unexplored.slice(0, 3) : RAG_SUBPROCESOS.slice(0, 3);
+
+        const suggestedQuestions = [
+          `Subproceso ${focusList[0].id} (${focusList[0].shortName}): ¿cuáles son los datos cuantitativos, fenómenos físicos, brechas del SIG y documentos sugeridos para consultar?`,
+          `Subproceso ${focusList[1].id} (${focusList[1].shortName}): ¿qué impactos ambientales, peligros de ATEL, hábitos saludables y dilemas éticos o laborales existen?`,
+          `Subproceso ${focusList[2].id} (${focusList[2].shortName}): ¿cómo opera el ciclo PHVA, qué oportunidades de mejora hay y qué formatos o registros debo revisar?`
+        ];
+
+        const docsToCheck = focusList
+          .map((sp) => {
+            const docLine = sp.content
+              .split("\n")
+              .find((l) => l.startsWith("Fuentes sugeridas para consultar en la entrevista:")) || "";
+            const cleanDocs = docLine.replace("Fuentes sugeridas para consultar en la entrevista:", "").trim();
+            return `- **${sp.title}:** ${cleanDocs}`;
+          })
+          .join("\n");
+
+        const pendingText =
+          unexplored.length > 0
+            ? `Aún te faltan por explorar **${unexplored.length} subproceso(s)**: ${unexplored.map((u) => `**${u.id}. ${u.shortName}**`).join(", ")}.`
+            : `¡Ya exploraste los **6 subprocesos** del gimnasio! Ahora puedes profundizar en cruces entre procesos, indicadores o documentos de auditoría.`;
+
+        const markdown = `### 🧭 Guía de orientación para tu entrevista diagnóstica en el gimnasio
+
+${pendingText}
+
+Para que tu **Informe Diagnóstico del SIG** quede completo, recuerda indagar en cada subproceso estas **7 dimensiones**:
+1. **Flujo operativo y roles:** entradas, actividades, horarios/turnos, responsables y salidas.
+2. **Datos cuantitativos y física:** afiliados/tamizaje, sala/aforo/ruido, 46 máquinas/disponibilidad/kWh, zonas húmedas/agua, ingresos/PQRS, 24 colaboradores/SST/emergencias, unidades y fenómenos físicos.
+3. **Normativa y brechas SIG:** normatividad de gimnasios, Ley 1581 de 2012, Ley 1480 de 2011, RETIE, Decreto 1072 de 2015, Resolución 0312 de 2019, ISO 9001, 14001 y 45001.
+4. **Ambiental, SST y hábitos saludables:** agua/energía/residuos, ergonomía/biomecánica/ruido/químicos/pisos húmedos/emergencias, EPP e hidratación.
+5. **Ética y derechos fundamentales:** confidencialidad de datos de salud, no habilitar máquinas inseguras, transparencia en planes/cobros, seguridad laboral y convivencia.
+6. **Mejora continua (PHVA) y valor:** ciclo PHVA, acciones correctivas/preventivas y oportunidades de digitalización, retención o bienestar integral.
+7. **Documentación relacionada:** procedimientos, formatos, planillas, hojas de vida, matrices y fuentes sugeridas.
+
+#### Documentos y fuentes sugeridas para los próximos subprocesos:
+${docsToCheck}
+
+#### Preguntas sugeridas (haz clic para enviar):`;
+
+        appendMessage({
+          role: "system-guide",
+          sender: "Orientación del Simulador",
+          scopeLabel: activeScope === "all" ? "Todo el gimnasio" : `Subproceso ${activeScope}`,
+          markdown,
+          suggestedQuestions
+        });
+      }
+
+      // ======================================================================
+      // MARKDOWN RENDERER & MESSAGE DOM CREATION
+      // ======================================================================
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatInline(text) {
+        let out = escapeHtml(text);
+        out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return out;
+      }
+
+      function renderMarkdownToHtml(md) {
+        const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        let html = "";
+        let inUl = false;
+        let inOl = false;
+        let inBlockquote = false;
+        let inTable = false;
+        let tableRows = [];
+
+        function closeListsAndBlocks() {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (inBlockquote) { html += "</blockquote>"; inBlockquote = false; }
+          if (inTable) {
+            html += renderTableHtml(tableRows);
+            inTable = false;
+            tableRows = [];
+          }
+        }
+
+        function renderTableHtml(rows) {
+          if (!rows.length) return "";
+          const parseRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headerCells = parseRow(rows[0]);
+          const startIdx = (rows[1] && /^[\s|:-]+$/.test(rows[1].trim())) ? 2 : 1;
+          let t = "<table><thead><tr>";
+          headerCells.forEach(c => { t += `<th>${formatInline(c)}</th>`; });
+          t += "</tr></thead><tbody>";
+          for (let i = startIdx; i < rows.length; i++) {
+            const cells = parseRow(rows[i]);
+            t += "<tr>";
+            cells.forEach(c => { t += `<td>${formatInline(c)}</td>`; });
+            t += "</tr>";
+          }
+          t += "</tbody></table>";
+          return t;
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (/^\|?.+\|.+\|?$/.test(trimmed) && trimmed.includes("|")) {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (inBlockquote) { html += "</blockquote>"; inBlockquote = false; }
+            inTable = true;
+            tableRows.push(trimmed);
+            continue;
+          } else if (inTable) {
+            html += renderTableHtml(tableRows);
+            inTable = false;
+            tableRows = [];
+          }
+
+          if (!trimmed) {
+            closeListsAndBlocks();
+            continue;
+          }
+
+          if (trimmed.startsWith("#### ")) {
+            closeListsAndBlocks();
+            html += `<h4>${formatInline(trimmed.slice(5))}</h4>`;
+            continue;
+          }
+          if (trimmed.startsWith("### ")) {
+            closeListsAndBlocks();
+            html += `<h3>${formatInline(trimmed.slice(4))}</h3>`;
+            continue;
+          }
+          if (trimmed.startsWith("## ")) {
+            closeListsAndBlocks();
+            html += `<h3>${formatInline(trimmed.slice(3))}</h3>`;
+            continue;
+          }
+
+          if (trimmed.startsWith("> ")) {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (!inBlockquote) { html += "<blockquote>"; inBlockquote = true; }
+            html += `<p>${formatInline(trimmed.slice(2))}</p>`;
+            continue;
+          } else if (inBlockquote) {
+            html += "</blockquote>";
+            inBlockquote = false;
+          }
+
+          const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+          if (ulMatch) {
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (!inUl) { html += "<ul>"; inUl = true; }
+            html += `<li>${formatInline(ulMatch[1])}</li>`;
+            continue;
+          }
+
+          const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+          if (olMatch) {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (!inOl) { html += "<ol>"; inOl = true; }
+            html += `<li>${formatInline(olMatch[1])}</li>`;
+            continue;
+          }
+
+          closeListsAndBlocks();
+          html += `<p>${formatInline(trimmed)}</p>`;
+        }
+
+        closeListsAndBlocks();
+        return html;
+      }
+
+      function appendMessage({ role, sender, scopeLabel, markdown, suggestedQuestions = [], isTyping = false }) {
+        const nowTime = new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${role}`;
+
+        const avatarDiv = document.createElement("div");
+        avatarDiv.className = "avatar";
+        avatarDiv.textContent = role === "user" ? "AP" : role === "system-guide" ? "🧭" : "GO";
+
+        const bubbleDiv = document.createElement("div");
+        bubbleDiv.className = "bubble";
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "msg-meta";
+        metaDiv.innerHTML = `
+          <span class="msg-sender">${escapeHtml(sender)}</span>
+          <span>
+            ${scopeLabel ? `<span class="msg-scope-tag">${escapeHtml(scopeLabel)}</span>` : ""}
+            <span>${nowTime}</span>
+          </span>
+        `;
+        bubbleDiv.appendChild(metaDiv);
+
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "rich-content";
+
+        if (isTyping) {
+          contentDiv.innerHTML = `
+            <div class="typing-indicator" aria-label="El Gerente Operativo está redactando su respuesta">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span style="margin-left:6px; font-size:0.8rem; color:var(--text-muted);">Consultando registros del gimnasio...</span>
+            </div>
+          `;
+        } else {
+          contentDiv.innerHTML = renderMarkdownToHtml(markdown);
+        }
+
+        bubbleDiv.appendChild(contentDiv);
+
+        if (Array.isArray(suggestedQuestions) && suggestedQuestions.length > 0) {
+          const qWrap = document.createElement("div");
+          qWrap.style.marginTop = "10px";
+          suggestedQuestions.forEach((qText) => {
+            const qBtn = document.createElement("button");
+            qBtn.type = "button";
+            qBtn.className = "suggested-q-btn";
+            qBtn.textContent = "💬 " + qText;
+            qBtn.addEventListener("click", () => {
+              sendMessage(qText);
+            });
+            qWrap.appendChild(qBtn);
+          });
+          bubbleDiv.appendChild(qWrap);
+        }
+
+        let speakBtnRef = null;
+        if (!isTyping && markdown && (role === "assistant" || role === "system-guide")) {
+          const audioBar = document.createElement("div");
+          audioBar.className = "msg-audio-bar";
+
+          speakBtnRef = document.createElement("button");
+          speakBtnRef.type = "button";
+          speakBtnRef.className = "btn-speak";
+          speakBtnRef.textContent = "🔊 Escuchar respuesta";
+          speakBtnRef.title = "Reproducir respuesta en voz alta";
+          speakBtnRef.addEventListener("click", () => {
+            speakMarkdownText(markdown, speakBtnRef);
+          });
+
+          audioBar.appendChild(speakBtnRef);
+          bubbleDiv.appendChild(audioBar);
+        }
+
+        msgDiv.appendChild(avatarDiv);
+        msgDiv.appendChild(bubbleDiv);
+        messagesContainer.appendChild(msgDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        if (!isTyping && markdown) {
+          transcriptLog.push({
+            sender,
+            role,
+            scopeLabel: scopeLabel || "",
+            time: nowTime,
+            markdown
+          });
+        }
+
+        return { msgDiv, contentDiv, bubbleDiv, speakBtnRef };
+      }
+
+      // ======================================================================
+      // GEMINI API CLIENT WITH EXPONENTIAL BACKOFF
+      // ======================================================================
+      async function callGeminiWithBackoff(payload, maxRetries = 3) {
+        const apiKey = getApiKey();
+        if (!apiKey) {
+          throw new Error("MISSING_API_KEY");
+        }
+        const model = (modelSelect.value || "gemini-3.5-flash-lite").replace(/^models\//, "");
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        let delayMs = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              const errBody = await response.text().catch(() => "");
+              let parsedMsg = errBody || response.statusText;
+              try {
+                const errJson = JSON.parse(errBody);
+                if (errJson?.error?.message) parsedMsg = errJson.error.message;
+              } catch (_) {}
+              const retriable = response.status === 429 || response.status >= 500;
+              if (retriable && attempt < maxRetries) {
+                await new Promise((res) => setTimeout(res, delayMs));
+                delayMs *= 2;
+                continue;
+              }
+              throw new Error(`HTTP_${response.status} (${model}): ${parsedMsg}`);
+            }
+
+            const data = await response.json();
+            const candidate = data?.candidates?.[0];
+            const text = candidate?.content?.parts
+              ?.map((p) => p.text || "")
+              .join("")
+              .trim();
+
+            if (!text) {
+              throw new Error("EMPTY_RESPONSE");
+            }
+            return text;
+          } catch (err) {
+            if (err.message === "MISSING_API_KEY") throw err;
+            if (attempt < maxRetries && !String(err.message).startsWith("HTTP_400") && !String(err.message).startsWith("HTTP_401") && !String(err.message).startsWith("HTTP_403") && !String(err.message).startsWith("HTTP_404")) {
+              await new Promise((res) => setTimeout(res, delayMs));
+              delayMs *= 2;
+              continue;
+            }
+            throw err;
+          }
+        }
+      }
+
+      async function testApiConnection() {
+        const key = getApiKey();
+        if (!key) {
+          setStatus("disconnected", "Sin API Key");
+          switchMainTab("chatbot");
+          appendMessage({
+            role: "system-guide",
+            sender: "Sistema de Configuración",
+            scopeLabel: "Conexión",
+            markdown: "Por favor ingresa tu **Gemini API Key** en el campo de la barra superior antes de probar la conexión."
+          });
+          return;
+        }
+
+        setStatus("ready", "Probando...");
+        testKeyBtn.disabled = true;
+
+        try {
+          const reply = await callGeminiWithBackoff({
+            contents: [{ role: "user", parts: [{ text: "Responde únicamente con: CONEXION_OK" }] }],
+            generationConfig: { temperature: 0 }
+          });
+          setStatus("connected", "Conectado");
+          switchMainTab("chatbot");
+          appendMessage({
+            role: "system-guide",
+            sender: "Sistema de Configuración",
+            scopeLabel: modelSelect.value,
+            markdown: `Conexión verificada con **${modelSelect.value}** (${reply.slice(0, 40)}). Ya puedes entrevistar al **Gerente Operativo y de Calidad del Gimnasio**.`
+          });
+        } catch (err) {
+          setStatus("error", "Error de API");
+          switchMainTab("chatbot");
+          appendMessage({
+            role: "system-guide",
+            sender: "Sistema de Configuración",
+            scopeLabel: "Error",
+            markdown: `No se pudo validar la clave de Gemini. Revisa que sea válida y tenga cuota activa.\n\nDetalle técnico: \`${escapeHtml(err.message)}\``
+          });
+        } finally {
+          testKeyBtn.disabled = false;
+        }
+      }
+
+      async function sendMessage(rawText) {
+        const text = (rawText !== undefined ? rawText : chatInput.value || "").trim();
+        if (!text || isGenerating) return;
+
+        switchMainTab("chatbot");
+
+        if (rawText === undefined) {
+          chatInput.value = "";
+          chatInput.style.height = "auto";
+        }
+
+        const currentScopeLabel =
+          activeScope === "all"
+            ? "Todo el gimnasio (1–6)"
+            : `Subproceso ${activeScope}`;
+
+        appendMessage({
+          role: "user",
+          sender: "Aprendiz (Ficha 3628024)",
+          scopeLabel: currentScopeLabel,
+          markdown: text
+        });
+
+        detectSubprocesosInText(text);
+
+        if (isQueryVagueOrLost(text)) {
+          buildScaffoldingGuide();
+          return;
+        }
+
+        if (!getApiKey()) {
+          setStatus("disconnected", "Sin API Key");
+          apiNoticeBanner.classList.remove("hidden");
+          buildScaffoldingGuide();
+          return;
+        }
+
+        isGenerating = true;
+        sendBtn.disabled = true;
+        setStatus("ready", "Consultando...");
+
+        const typingRef = appendMessage({
+          role: "assistant",
+          sender: COMPANY_PROFILE.roleTitle,
+          scopeLabel: currentScopeLabel,
+          markdown: "",
+          isTyping: true
+        });
+
+        try {
+          conversationHistory.push({ role: "user", text });
+
+          const recentTurns = conversationHistory.slice(-12).map((turn) => ({
+            role: turn.role,
+            parts: [{ text: turn.text }]
+          }));
+
+          const payload = {
+            systemInstruction: {
+              parts: [{ text: buildSystemInstruction(activeScope) }]
+            },
+            contents: recentTurns,
+            generationConfig: {
+              temperature: 0.35,
+              topP: 0.9
+            }
+          };
+
+          const answerText = await callGeminiWithBackoff(payload);
+          setStatus("connected", "Conectado");
+
+          conversationHistory.push({ role: "model", text: answerText });
+          typingRef.contentDiv.innerHTML = renderMarkdownToHtml(answerText);
+
+          const audioBar = document.createElement("div");
+          audioBar.className = "msg-audio-bar";
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "btn-speak";
+          speakBtn.textContent = "🔊 Escuchar respuesta";
+          speakBtn.title = "Reproducir respuesta en voz alta";
+          speakBtn.addEventListener("click", () => {
+            speakMarkdownText(answerText, speakBtn);
+          });
+          audioBar.appendChild(speakBtn);
+          typingRef.bubbleDiv.appendChild(audioBar);
+
+          if (autoTtsEnabled) {
+            speakMarkdownText(answerText, speakBtn);
+          }
+
+          detectSubprocesosInText(answerText);
+
+          const nowTime = new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+          transcriptLog.push({
+            sender: COMPANY_PROFILE.roleTitle,
+            role: "assistant",
+            scopeLabel: currentScopeLabel,
+            time: nowTime,
+            markdown: answerText
+          });
+        } catch (err) {
+          setStatus("error", "Error de API");
+          const errorMd = `### No fue posible obtener respuesta del simulador
+
+Verifica tu **Gemini API Key** en la barra superior o intenta nuevamente en unos segundos.
+
+- **Detalle:** \`${escapeHtml(err.message)}\``;
+          typingRef.contentDiv.innerHTML = renderMarkdownToHtml(errorMd);
+        } finally {
+          isGenerating = false;
+          sendBtn.disabled = false;
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+      }
+
+      // ======================================================================
+      // EXPORT TRANSCRIPT (.MD) & RESET SESSION
+      // ======================================================================
+      function exportTranscriptMarkdown() {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const lines = [
+          `# Transcripción de Entrevista Diagnóstica — ${COMPANY_PROFILE.name}`,
+          `- **Cargo entrevistado:** ${COMPANY_PROFILE.roleTitle}`,
+          `- **Territorio:** ${COMPANY_PROFILE.territory}`,
+          `- **Contexto formativo:** ${COMPANY_PROFILE.project}`,
+          `- **Fecha de exportación:** ${dateStr}`,
+          `- **Subprocesos explorados:** ${Array.from(exploredSet).sort().join(", ") || "Ninguno aún"} (${exploredSet.size}/6)`,
+          "",
+          "---",
+          ""
+        ];
+
+        transcriptLog.forEach((entry) => {
+          const metaPart = entry.scopeLabel ? ` · *${entry.scopeLabel}*` : "";
+          lines.push(`## ${entry.sender} (${entry.time})${metaPart}`);
+          lines.push("");
+          lines.push(entry.markdown);
+          lines.push("");
+          lines.push("---");
+          lines.push("");
+        });
+
+        const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `entrevista_gimnasio_s5_f3628024_${dateStr}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function resetSession() {
+        stopSpeechPlayback();
+        conversationHistory = [];
+        transcriptLog = [];
+        exploredSet.clear();
+        messagesContainer.innerHTML = "";
+        setScope("all");
+        renderSidebar();
+        appendMessage({
+          role: "assistant",
+          sender: COMPANY_PROFILE.roleTitle,
+          scopeLabel: "Bienvenida",
+          markdown: getWelcomeMarkdown()
+        });
+      }
+
+      // ======================================================================
+      // EVENT LISTENERS
+      // ======================================================================
+      tabBtnPresentacion.addEventListener("click", () => switchMainTab("presentacion"));
+      tabBtnChatbot.addEventListener("click", () => switchMainTab("chatbot"));
+      goToChatBtn.addEventListener("click", () => switchMainTab("chatbot"));
+
+      apiKeyInput.addEventListener("input", syncApiKeyState);
+      autoTtsBtn.addEventListener("click", toggleAutoTts);
+      micBtn.addEventListener("click", toggleVoiceRecording);
+
+      toggleKeyBtn.addEventListener("click", () => {
+        const isPass = apiKeyInput.type === "password";
+        apiKeyInput.type = isPass ? "text" : "password";
+        toggleKeyBtn.textContent = isPass ? "🙈" : "👁️";
+      });
+
+      testKeyBtn.addEventListener("click", testApiConnection);
+
+      clearKeyBtn.addEventListener("click", () => {
+        apiKeyInput.value = "";
+        syncApiKeyState();
+      });
+
+      modelSelect.addEventListener("change", () => {
+        localStorage.setItem(STORAGE_KEYS.MODEL, modelSelect.value);
+      });
+
+      exportMdBtn.addEventListener("click", exportTranscriptMarkdown);
+      resetChatBtn.addEventListener("click", resetSession);
+      themeToggleBtn.addEventListener("click", toggleTheme);
+
+      mobileDrawerBtn.addEventListener("click", () => {
+        switchMainTab("chatbot");
+        const open = sidebarPanel.classList.toggle("mobile-open");
+        mobileDrawerBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          setScope(pill.dataset.scope);
+        });
+      });
+
+      quickChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          sendMessage(chip.dataset.quick);
+        });
+      });
+
+      imLostBtn.addEventListener("click", buildScaffoldingGuide);
+
+      sendBtn.addEventListener("click", () => sendMessage());
+
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      chatInput.addEventListener("input", () => {
+        chatInput.style.height = "auto";
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 150) + "px";
+      });
+
+      // Boot application
+      initTheme();
+      updateAutoTtsButton();
+      loadSavedSettings();
+      renderSidebar();
+      appendMessage({
+        role: "assistant",
+        sender: COMPANY_PROFILE.roleTitle,
+        scopeLabel: "Bienvenida",
+        markdown: getWelcomeMarkdown()
+      });
+    })();
+  </script>
+</body>
+</html>
